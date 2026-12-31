@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>New Year's family trip</title>
+<meta name="claude:search" content="A one-page family trip hub for a New Year's weekend: a day-by-day itinerary with tap-for-directions addresses, a live points leaderboard, a form for logging solo and team game wins, and a private list of secret missions for each person. Deep purple with pink fireworks over a river city skyline. Also: trip planner, game night scoreboard, family scorekeeper.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700;800&family=Italiana&display=swap">
+<style>
+:root{--night:#2a1034;--plum:#43204f;--plum2:#56305f;--wine:#6b1440;--pink:#ff9dbd;--rose:#d9699b;--glow:#ffd9a8;--ink:#fff5fa;--soft:#e6c9dc}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;color-scheme:dark;background:var(--plum);color:var(--ink);font:17px/1.45 "Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:Italiana,Didot,"Times New Roman",serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,6vw,48px);color:var(--pink)}h3{margin:0;font-size:22px;line-height:1.2}p{margin:0}
+.band{padding:clamp(30px,5vw,60px) max(16px,calc((100vw - 1180px)/2))}
+.lead{color:var(--soft);max-width:62ch;margin:8px 0 20px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--rose);background:none;padding:8px 16px;font-weight:600}
+button.go{background:var(--rose);color:#2a0a1c;border-color:var(--rose);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+button.txt{border:0;color:var(--pink);text-decoration:underline;padding:8px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--pink);color:#2a0a1c;border-color:var(--pink)}
+input[type=text],input[type=number],select{font-size:17px;min-height:46px;width:100%;border-radius:10px;border:1px solid #a878a0;background:#34153f;padding:8px 12px}
+::placeholder{color:#c9a9c4;opacity:1}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+a{color:var(--pink)}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:relative;background:linear-gradient(#1c0826,#4a1d58 62%,#8a3569);overflow:hidden}
+header svg.sky{position:absolute;inset:0;width:100%;height:100%}
+.top{position:relative;padding:58px 16px 0;text-align:center;min-height:clamp(430px,62vw,560px)}
+h1{font-size:clamp(46px,9vw,84px)!important;color:#ffc3d6;text-shadow:0 0 18px #ff5e97b0}
+.top p.when{margin-top:10px;font-size:19px;font-weight:600}
+#next{position:relative;margin:22px auto 0;max-width:430px;background:#2a1034e8;border:1px solid var(--rose);border-radius:16px;padding:14px 18px;text-align:left}
+#next small{font-size:15px;color:var(--glow);font-weight:600}#next b{display:block;font-size:25px;line-height:1.15}
+.dir{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:var(--night);display:flex;justify-content:center}
+nav a{flex:0 1 150px;text-align:center;padding:14px 4px;color:var(--ink);text-decoration:none;font-weight:600;white-space:nowrap}
+nav a:hover{color:var(--pink)}
+#status{background:var(--glow);color:#3a1700;text-align:center;padding:9px 16px;font-weight:600}
+</style>
+<header>
+<svg class="sky" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<g id="burst"><path stroke-width="1.6" stroke-linecap="round" d="M18 0L41 0"/><path stroke-width="3" stroke-linecap="round" d="M46 0L75 0"/><circle stroke="none" r="2.2" cx="90" cy="0"/><path stroke-width="1.6" stroke-linecap="round" d="M17 5L43 13"/><path stroke-width="3" stroke-linecap="round" d="M48 14L79 23"/><circle stroke="none" r="2.3" cx="94" cy="28"/><path stroke-width="1.6" stroke-linecap="round" d="M15 10L31 20"/><path stroke-width="3" stroke-linecap="round" d="M34 22L57 36"/><circle stroke="none" r="2.8" cx="69" cy="44"/><path stroke-width="1.6" stroke-linecap="round" d="M12 14L37 43"/><path stroke-width="3" stroke-linecap="round" d="M42 48L69 79"/><circle stroke="none" r="3.6" cx="81" cy="93"/><path stroke-width="1.6" stroke-linecap="round" d="M7 16L22 49"/><path stroke-width="3" stroke-linecap="round" d="M25 54L41 89"/><circle stroke="none" r="2.4" cx="48" cy="105"/><path stroke-width="1.6" stroke-linecap="round" d="M3 18L7 47"/><path stroke-width="3" stroke-linecap="round" d="M8 53L13 87"/><circle stroke="none" r="2.6" cx="15" cy="104"/><path stroke-width="1.6" stroke-linecap="round" d="M-3 18L-6 39"/><path stroke-width="3" stroke-linecap="round" d="M-6 43L-10 71"/><circle stroke="none" r="2.2" cx="-12" cy="86"/><path stroke-width="1.6" stroke-linecap="round" d="M-7 16L-17 37"/><path stroke-width="3" stroke-linecap="round" d="M-19 41L-31 67"/><circle stroke="none" r="3.9" cx="-37" cy="81"/><path stroke-width="1.6" stroke-linecap="round" d="M-12 14L-36 41"/><path stroke-width="3" stroke-linecap="round" d="M-40 46L-66 76"/><circle stroke="none" r="3.6" cx="-78" cy="90"/><path stroke-width="1.6" stroke-linecap="round" d="M-15 10L-46 29"/><path stroke-width="3" stroke-linecap="round" d="M-51 33L-84 54"/><circle stroke="none" r="2.4" cx="-99" cy="63"/><path stroke-width="1.6" stroke-linecap="round" d="M-17 5L-41 12"/><path stroke-width="3" stroke-linecap="round" d="M-46 13L-75 22"/><circle stroke="none" r="3.3" cx="-90" cy="26"/><path stroke-width="1.6" stroke-linecap="round" d="M-18 0L-53 0"/><path stroke-width="3" stroke-linecap="round" d="M-59 0L-97 0"/><circle stroke="none" r="3.7" cx="-114" cy="0"/><path stroke-width="1.6" stroke-linecap="round" d="M-17 -5L-54 -16"/><path stroke-width="3" stroke-linecap="round" d="M-60 -18L-99 -29"/><circle stroke="none" r="2.2" cx="-116" cy="-34"/><path stroke-width="1.6" stroke-linecap="round" d="M-15 -10L-42 -27"/><path stroke-width="3" stroke-linecap="round" d="M-47 -30L-77 -49"/><circle stroke="none" r="3.3" cx="-91" cy="-58"/><path stroke-width="1.6" stroke-linecap="round" d="M-12 -14L-31 -36"/><path stroke-width="3" stroke-linecap="round" d="M-35 -40L-57 -66"/><circle stroke="none" r="2.4" cx="-68" cy="-78"/><path stroke-width="1.6" stroke-linecap="round" d="M-7 -16L-19 -42"/><path stroke-width="3" stroke-linecap="round" d="M-22 -47L-35 -78"/><circle stroke="none" r="2.2" cx="-42" cy="-93"/><path stroke-width="1.6" stroke-linecap="round" d="M-3 -18L-8 -57"/><path stroke-width="3" stroke-linecap="round" d="M-9 -64L-15 -105"/><circle stroke="none" r="3.7" cx="-18" cy="-123"/><path stroke-width="1.6" stroke-linecap="round" d="M3 -18L7 -48"/><path stroke-width="3" stroke-linecap="round" d="M8 -53L13 -88"/><circle stroke="none" r="2.6" cx="15" cy="-104"/><path stroke-width="1.6" stroke-linecap="round" d="M7 -16L24 -52"/><path stroke-width="3" stroke-linecap="round" d="M26 -58L43 -95"/><circle stroke="none" r="3.1" cx="51" cy="-112"/><path stroke-width="1.6" stroke-linecap="round" d="M12 -14L37 -42"/><path stroke-width="3" stroke-linecap="round" d="M41 -48L68 -78"/><circle stroke="none" r="3.7" cx="79" cy="-92"/><path stroke-width="1.6" stroke-linecap="round" d="M15 -10L40 -26"/><path stroke-width="3" stroke-linecap="round" d="M44 -29L73 -47"/><circle stroke="none" r="2.8" cx="87" cy="-56"/><path stroke-width="1.6" stroke-linecap="round" d="M17 -5L47 -14"/><path stroke-width="3" stroke-linecap="round" d="M53 -16L87 -26"/><circle stroke="none" r="2.9" cx="103" cy="-30"/></g>
+<linearGradient id="riv" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7a2c62"/><stop offset="1" stop-color="#31103c"/></linearGradient>
+</defs>
+<g stroke="#ff8fb8" fill="#ffd3e2"><use href="#burst" transform="translate(300 170) scale(1.05)"/></g>
+<g stroke="#c97bff" fill="#ecd0ff"><use href="#burst" transform="translate(905 150) scale(1.25)"/></g>
+<g stroke="#ffc98a" fill="#fff0d8"><use href="#burst" transform="translate(1105 320) scale(.5)"/></g>
+<g stroke="#ff8fb8" fill="#ffd3e2"><use href="#burst" transform="translate(95 330) scale(.5)"/></g>
+<g fill="#5f2560"><path d="M0 478V440h40v-18h50v30h60v-46h38v34h70v-20h44v58ZM820 478v-40h54v-28h46v24h60v-40h40v30h70v-20h60v20h50v54Z"/></g>
+<g transform="translate(-270 0)"><path fill="#2a0d35" d="M555 480V446h22V420h12V330h8V292h7V268l8-20 8 20v24h7v38h8v90h12v26h22v34Z"/>
+<path fill="#47194f" d="M612 248l8 20v24h7v38h8v90h12v26h22v34H612Z"/>
+<g fill="#ffd9a8"><path d="M597 340h4v8h-4zM607 340h4v8h-4zM597 358h4v8h-4zM607 376h4v8h-4zM620 350h4v8h-4zM620 384h4v8h-4zM597 396h4v8h-4zM610 404h4v8h-4zM604 304h4v7h-4zM615 304h4v7h-4z"/></g></g>
+<g fill="none" stroke="#200a2a" stroke-width="5"><path d="M660 470H1200M700 470L800 380L900 446H980L1080 380L1190 470"/><path stroke-width="2.5" d="M740 470V436L770 470V408L800 470V382L830 470V400L860 470V420L890 470V442M990 440L1020 470V420L1050 470V400L1080 470V382L1110 470V406L1140 470V430"/><path stroke-width="9" d="M800 380V500M1080 380V500"/></g>
+<g fill="#200a2a"><path d="M0 482c10-34 40-44 66-36 16-24 60-24 78 2 30-14 62-4 72 22 26-8 50 0 60 12ZM330 482c8-24 34-32 54-22 18-18 52-14 62 6 26-6 44 4 50 16Z"/></g>
+<path fill="url(#riv)" d="M0 480H1200V560H0Z"/>
+<g stroke-linecap="round" stroke-width="3" opacity=".7"><path stroke="#ff9dbd" d="M130 500h110M160 516h60M176 532h30"/><path stroke="#d79bff" d="M840 500h130M870 516h70M892 532h34"/><path stroke="#ffd9a8" d="M320 496h48M330 510h28M336 524h16"/></g>
+<path fill="none" stroke="#fff" stroke-width="1.6" d="M0 14Q200 74 400 14Q600 74 800 14Q1000 74 1200 14"/>
+<g fill="#ffd9a8"><circle r="5.500" cx="50" cy="33"/><circle r="5.500" cx="100" cy="42"/><circle r="5.500" cx="150" cy="48"/><circle r="5.500" cx="200" cy="50"/><circle r="5.500" cx="250" cy="48"/><circle r="5.500" cx="300" cy="42"/><circle r="5.500" cx="350" cy="33"/><circle r="5.500" cx="450" cy="33"/><circle r="5.500" cx="500" cy="42"/><circle r="5.500" cx="550" cy="48"/><circle r="5.500" cx="600" cy="50"/><circle r="5.500" cx="650" cy="48"/><circle r="5.500" cx="700" cy="42"/><circle r="5.500" cx="750" cy="33"/><circle r="5.500" cx="850" cy="33"/><circle r="5.500" cx="900" cy="42"/><circle r="5.500" cx="950" cy="48"/><circle r="5.500" cx="1000" cy="50"/><circle r="5.500" cx="1050" cy="48"/><circle r="5.500" cx="1100" cy="42"/><circle r="5.500" cx="1150" cy="33"/></g>
+</svg>
+<div class="top">
+<h1>New Year's<br>family trip</h1>
+<p class="when">Baton Rouge, Dec 31 to Jan 3</p>
+<div id="next"><small>First stop</small><b>Lunch at Mi Padres</b><span>Thursday, on arrival</span></div>
+</div>
+</header>
+<nav aria-label="Page sections"><a href="#plan">Itinerary</a><a href="#scores">Scores</a><a href="#log">Log a win</a><a href="#secret">Secret</a></nav>
+<div id="status" role="status" hidden></div>
+
+<style>
+.tabs{margin:16px 0}.tabs button{flex:1}
+#days{display:grid;gap:28px}
+.day h3{font-size:27px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.day h3 span{font-size:16px;font-weight:500;color:var(--glow)}
+.ev{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid #744a7c}
+.ev time{background:var(--rose);color:#3c0b29;font-weight:700;font-size:18px;border-radius:9px;text-align:center;padding:4px 0;align-self:start}
+.ev b{font-size:21px;line-height:1.2;display:block}.ev p{color:var(--soft)}.ev .dir{margin-right:16px}
+.ev.now time{background:var(--glow)}.ev.now b::after{content:"Now";font-size:14px;background:var(--glow);color:#3a1700;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:3px}
+.ev.past{opacity:.62}
+@media(min-width:900px){.tabs{display:none!important}#days{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}}
+@media(max-width:899px){.day:not(.on){display:none}}
+</style>
+<section class="band" id="plan">
+<h2>Itinerary</h2>
+<div class="row tabs" role="group" aria-label="Choose a day" id="tabs"></div>
+<div id="days"></div>
+<p class="lead" style="margin:18px 0 0">Heading home Sunday: 65° with a chance of rain, low 46°.</p>
+</section>
+
+<style>
+#scores{background:var(--wine)}
+#board{list-style:none;margin:0;padding:0;display:grid;gap:2px 40px}
+#board li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:9px 0;border-top:1px solid #a14a74}
+#board .rk{font-size:22px;font-weight:700;color:var(--pink)}#board .nm{font-size:21px;font-weight:600}
+#board .pt{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+#board .br{grid-column:2/4;color:#f2cfe0;font-size:15px}
+#board .bar{grid-column:2/4;height:9px;display:flex;border-radius:5px;overflow:hidden;background:#4d0d2d;margin:3px 0}
+.bar i:nth-child(1){background:var(--pink)}.bar i:nth-child(2){background:var(--glow)}.bar i:nth-child(3){background:#c99bff}
+#board li.lead1 .nm,#board li.lead1 .pt,#board li.lead1 .rk{color:var(--glow)}
+#board li.lead1 .nm{font-size:27px}#board li.lead1 .pt{font-size:40px;line-height:1.1}
+@media(min-width:760px){#board{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--n),auto)}}
+</style>
+<section class="band" id="scores">
+<h2>Who's winning</h2>
+<p class="lead" id="lead">Game wins, team wins and secret missions all count toward one total.</p>
+<ol id="board"></ol>
+</section>
+
+<style>
+#log{background:var(--plum2)}
+.cols{display:grid;gap:36px}@media(min-width:860px){.cols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+.f{margin:0 0 20px;border:0;padding:0}.f legend,.f label,.lbl{display:block;font-weight:700;margin-bottom:8px;padding:0;font-size:18px}
+#pts{width:100px;text-align:center;font-weight:700}
+.team{border:1px solid #a878a0;border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#43204f}
+.team.sel{background:var(--pink);color:#2a0a1c;border-color:var(--pink)}.team.sel p{color:#4b1531}.team p{color:var(--soft)}
+.team.sel button{border-color:#7a2450}.team.sel button.txt{color:#4b1531}
+.team .row{justify-content:space-between}
+#hist{list-style:none;margin:0;padding:0}#hist li{display:flex;gap:10px;align-items:center;border-top:1px solid #7f5788;padding:8px 0}
+#hist div{flex:1}#hist small{color:var(--soft);font-size:15px;display:block}#hist b{font-size:18px}#hist strong{font-size:20px}
+</style>
+<section class="band" id="log">
+<h2>Log a win</h2>
+<p class="lead">Won something? Add it here and the scoreboard updates for everyone.</p>
+<div class="cols">
+<form id="form">
+<div class="f row" role="group" aria-label="Kind of win"><button type="button" data-mode="solo" aria-pressed="true">Someone won</button><button type="button" data-mode="team" aria-pressed="false">A team won</button></div>
+<div id="who"></div>
+<div class="f"><label for="game">What game?</label><input type="text" id="game" list="games" maxlength="60" autocomplete="off" placeholder="Imposter, Heads Up, cup stack…"><datalist id="games"></datalist></div>
+<fieldset class="f"><legend id="ptl">Points for the winner</legend><div class="row"><input type="number" id="pts" inputmode="numeric" min="-500" max="500" step="1" value="10" aria-labelledby="ptl"><span id="quick" class="row"></span></div></fieldset>
+<button class="go" id="save" style="width:100%;min-height:54px;font-size:20px">Add to the scoreboard</button>
+<p id="ferr" role="alert" style="color:var(--glow);font-weight:600;margin-top:8px"></p>
+</form>
+<div><h3 style="margin-bottom:10px">Latest points</h3><ul id="hist"></ul><button class="txt" id="more" hidden>Show all</button></div>
+</div>
+</section>
+
+<style>
+#secret{background:#0d0512;position:relative}
+#secret h2{color:#fff;text-shadow:0 0 16px #d9a8ff}
+.rules{max-width:70ch;color:#e9dcef;margin:10px 0 22px}
+#mine{max-width:760px}
+.lv{background:#fff;color:#1c0826;padding:16px 18px;border-top:4px solid #0d0512}.lv:first-child{border-radius:16px 16px 0 0}.lv:last-child{border-radius:0 0 16px 16px}
+.lv h3{font-weight:800;display:flex;justify-content:space-between;gap:10px}.lv h3 span{flex:none;color:#8d1f56;white-space:nowrap}
+.tk{padding:12px 0;border-top:1px solid #dccfe2;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.tk:first-of-type{border:0}
+.tk p{flex:1 1 260px;font-size:18px}.tk.done p{color:#6c5a74;text-decoration:line-through}
+.lv button{border-color:#8d1f56;color:#6b1440}.lv button.go{background:#8d1f56;color:#fff}.lv button.txt{color:#6b1440}
+details{margin-top:36px;border-top:1px solid #4b3557;padding-top:10px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--glow);color:#3a1700;font-weight:700;border-radius:12px;padding:6px 16px;z-index:9;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px);min-height:48px}
+#toast button{border:0;color:#6b1440;text-decoration:underline;padding:6px}
+</style>
+<section class="band" id="secret">
+<h2>Super secret challenge</h2>
+<p class="rules">Complete each mission around others without being noticed. When you've done one, secretly tell Chasity/TeeTee/Mommy, then log it here once she says yes. If someone calls you out for doing a secret mission, it doesn't count and you'll have to try again.</p>
+<div id="mine"></div>
+<details><summary>Chasity's trip settings</summary>
+<div style="max-width:560px">
+<p class="lbl">Missions</p>
+<button id="resh">Reshuffle everyone's missions</button>
+<p class="lead">Best done before the trip starts. Everyone gets a new list, and points already earned stay.</p>
+<label class="lbl" for="addn">Add a player</label>
+<div class="row" style="flex-wrap:nowrap"><input type="text" id="addn" maxlength="24" autocomplete="off" placeholder="First name"><button id="addb" class="go">Add</button></div>
+<div class="row" id="extras" style="margin-top:12px"></div>
+</div></details>
+</section>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* ===== SETUP: paste your Apps Script web app URL (ends in /exec) between the quotes ===== */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzcZ6Gpx9beyVweNonSpLIJV_zXsfufW9RFeivPygEk53m8nm9G69ZMd4VhqCXVfZQ2gA/exec";
+/* =============================================================================== */
+{
+const PLACE={lav:["402 S Campus Drive","402 S Campus Dr, Baton Rouge, LA"],coates:["Coates Hall, LSU","Coates Hall, LSU, Baton Rouge, LA"],bryc:["460 N 11th Street","460 N 11th St, Baton Rouge, LA"],mi:["7750 Bluebonnet Boulevard","Mi Padres, 7750 Bluebonnet Blvd, Baton Rouge, LA"],lsu:["LSU campus","Louisiana State University, Baton Rouge, LA"],ross:["Ross","Ross Dress for Less, Baton Rouge, LA"],tj:["TJ Maxx","TJ Maxx, Baton Rouge, LA"],dil:["Dillard's","Dillard's, Mall of Louisiana, Baton Rouge, LA"]};
+// day: [date, name, weather, [time, title, details, places]]
+const DAYS=[
+["2026-12-31","Thursday, 12/31","Sunny, 62° / 40°",[["","Lunch at Mi Padres","",["mi"]],["12:30","Trip orientation","",["coates"]],["13:00","Tour of LSU","Walking or driving",["lsu"]],["14:00","Welcome to Laville","",["lav"]],["14:15","Red Stick shopping","",["ross","tj","dil"]],["18:00","Movie night at Coates","Dinner: pizza, wings, cheese sticks and movie snacks",["coates"]]]],
+["2027-01-01","Friday, 1/1","Sunny, 66° / 46°",[["10:00","New Year's brunch","",["lav"]],["12:00","Vision boards at BRYC","",["bryc"]],["14:00","Lunch at Laville","Sandwiches, chips, fruit and cake",["lav"]],["17:00","Dinner: baby shower food","Fried chicken (with a non-spicy option), rotel, meatballs, and red beans and rice",[]],["17:30","Game night","Board games, card games, family games! Get ready to compete!",[]]]],
+["2027-01-02","Saturday, 1/2","Partly sunny, 64° / 44°",[["10:00","Art hour","Create something to leave behind and something to take back!",[]],["12:00","Lunch at Laville","Chick-fil-A nuggets, fries, mac & cheese, salad and lemonade",["lav"]],["15:00","Family Feud","Creative family competitions, in teams. Steve Harvey will not be joining us, but there will be prizes!",[]],["17:00","Dinner and karaoke","Chipotle bowls and tacos",[]]]]];
+const LEVELS=[["Level one: you say something",5],["Level two: you do something",10],["Level three: get someone else to say or do something",15]];
+// Missions are drawn at random from these lists. Each level has [social, silly] lists, by age group.
+const POOL={
+"all": [
+[
+[
+"Tell someone one thing they do better than you","Say “You know what I appreciate about you?” and finish it","Tell someone what you hope this new year brings them","Share the best advice someone ever gave you","Mention something from an old family tradition","Give a compliment that has nothing to do with looks","Share something you changed your mind about","Tell someone why you’re glad they came","Say something that expresses pride in another person","Begin a sentence with “I don’t always say this, but…”","Share one thing you want to try this year","Tell someone about a small win you had this year","Share a favorite memory of someone who’s in the room","Thank someone for something small they did today","Tell someone something you learned from them","Share something that made you laugh this year","Say something kind about someone who isn’t in the room","Tell someone about a person who shaped you"
+],
+[
+"Say “Breaking news” before something that isn’t news at all","Work the word “pickle” into a serious conversation","Talk about yourself by name for two whole sentences","Say “Survey says…” when it isn’t Family Feud time","Name three animals in one conversation","Use a sports announcer voice for one full sentence","Say “plot twist” about something completely ordinary","Answer a question in a whisper for no reason","Rhyme two sentences in a row","Say “In my professional opinion” about a snack","Use the word “spectacular” three times in five minutes","Say good morning when it isn’t morning","Sing one sentence instead of saying it","Compliment a piece of furniture out loud","Say “As the prophecy foretold” after something normal happens","Speak in a fancy accent for one full sentence","Say “beep beep” when you walk past someone","Give someone a wildly specific weather report"
+]
+],
+[
+[
+"Get two people who aren’t sitting together to sit together","Bring two generations into the same conversation","Teach someone a trick, recipe step or shortcut you know","Ask someone about their life and listen for two full minutes","Notice someone who’s been quiet and bring them in","Hand someone what they need before they ask for it","Sit with someone new at a meal","Find something in common with someone you don’t talk to often","Get a group photo to happen without saying it was your idea","Tell a story that ends with a lesson","Help someone solve a problem","Ask someone to teach you something they’re good at","Refill someone’s drink or plate before they ask","Start a would-you-rather question with at least three people","Connect two people who weren’t already talking","Clean something up without announcing it","Start a friendly debate about food, then stay out of it","Guide a group toward making a small decision"
+],
+[
+"Copy someone’s pose for 30 seconds without them noticing","Wear something the wrong way until someone mentions it","Give someone a slow, serious salute","Do a tiny victory dance after something ordinary","Clap for someone who did something very small","Moonwalk, glide or shimmy out of a room","Put a random object somewhere silly and wait for someone to find it","Shake someone’s hand for way too long","Bow after you finish a sentence","Pretend to answer a banana, remote or shoe like a phone","Make a secret handshake with someone","Freeze like a statue for ten seconds in the middle of something","Introduce yourself to someone who already knows you","Give two thumbs up to three different people in a row","Toast someone with something that isn’t a drink","Hum the same tune until somebody joins in","Fan someone like they’re royalty","Narrate what someone is doing like a nature show"
+]
+],
+[
+[
+"Get someone to tell you their favorite memory of last year","Get someone to ask you a follow-up question","Get someone to say “I didn’t know that.”","Get someone to tell you about their first job or first chore","Get someone to brag about themselves","Get someone to tell you their dream vacation","Get someone to say “That makes sense now.”","Get someone to share a talent most people don’t know about","Get someone to say “I needed that.”","Get someone to thank you","Get someone to show you a favorite photo on their phone","Get someone to say “Tell me more.”","Get someone to tell you what they’d do with a million dollars","Get someone to build on an idea you shared","Get someone to tell you about a time they got in trouble as a kid","Get someone to say “You’re right.”","Get someone to ask for your opinion","Get someone to tell you what they’re looking forward to"
+],
+[
+"Get someone to hop on one leg","Get someone to high five you","Get someone to say two colors in the same sentence","Get someone to make an animal sound","Get someone to do an impression","Get someone to touch their nose","Get someone to spin around in a circle","Get someone to say the word “banana”","Get someone to pinky promise you something","Get someone to sing a line of any song","Get someone to say a tongue twister","Get someone to show you a dance move","Get someone to count backward from ten","Get someone to flex their muscles","Get someone to say your full name","Get someone to balance something on their head","Get someone to name three kinds of cheese","Get someone to make a fish face"
+]
+]
+],
+"teen":[[["Tell someone what you’re most excited about this year", "Give someone a compliment that isn’t about their looks or clothes", "Tell an adult something you think they’re really good at", "Tell a cousin or relative why you like having them around"], ["Say “no comment” like a celebrity when someone asks you a normal question", "Give a dramatic movie-trailer voice to something boring", "Work the word “waffle” into a serious conversation", "Explain a slang word like you’re a teacher"]], [["Ask an older relative about their life when they were a teenager", "Include someone younger than you in what you’re doing", "Teach someone older how to do something on their phone", "Start a game or conversation with someone you don’t talk to much"], ["Walk in slow motion across a room", "Do a dramatic hair flip or collar pop after you finish talking", "Strike a model pose every time someone says your name, three times", "Give someone a round of applause for sitting down"]], [["Get someone to say “That’s actually a great idea.”", "Get someone to tell you an embarrassing story from high school", "Get someone to give you their best piece of advice", "Get someone to say “I hadn’t thought of it like that.”"], ["Get an adult to use slang the wrong way", "Get someone to do a trending dance with you", "Get someone to hop like a bunny", "Get someone to say two foods in the same sentence as a color"]]],
+"kid": [
+[
+[
+"Tell a grown-up something they did well today","Ask a question that makes an adult stop and think","Give three different people a compliment","Tell someone a “did you know?” that surprises them","Tell someone your favorite part of the trip so far"
+],
+[
+"Use a robot voice for one full sentence","Say “Good evening, ladies and gentlemen” when you walk into a room","Work the word “noodle” into a normal sentence","Tell a joke to someone who isn’t your parent","Call a grown-up “Your Majesty” and keep going like it’s normal"
+]
+],
+[
+[
+"Help someone before they ask for help","Teach an adult something they don’t know how to do","Carry or clean up something without being told","Ask a grown-up to play a game with you","Sit next to someone you haven’t sat by yet"
+],
+[
+"Walk like a penguin all the way across a room","Get three high fives in a row from three people","Make a silly face behind someone without getting caught","Freeze like a statue until someone asks what you’re doing","Do a superhero landing when you enter a room"
+]
+],
+[
+[
+"Get an adult to tell you what they were like at your age","Get someone to say “How did you think of that?”","Get an adult to tell you about their favorite toy or game growing up","Get someone to say “Thank you for helping!”","Get someone to tell you a story about your family"
+],
+[
+"Get a grown-up to hop on one leg","Get someone to say two colors in the same sentence","Get two grown-ups to make a silly face","Get a grown-up to moo, bark or meow","Get someone to dance with you for ten seconds"
+]
+]
+],
+"tot": [
+[
+[
+"Say “Happy New Year!” to three people","Say “I love you” to someone"
+],
+[
+"Roar like a dinosaur at someone","Say “beep beep!” when you walk by someone"
+]
+],
+[
+[
+"Give someone a hug they weren’t expecting","Help put something away"
+],
+[
+"Jump like a frog three times","Do a silly dance"
+]
+],
+[
+[
+"Get someone to say “Aww!”","Get someone to say “Good job!”"
+],
+[
+"Get someone to give you a high five","Get someone to play peekaboo with you"
+]
+]
+],
+"baby": [
+[
+[
+"Babble or coo at someone new","Make a happy sound at two different people"
+],
+[
+"Squeal loud enough that someone turns around","Blow a raspberry or make a bubble sound"
+]
+],
+[
+[
+"Reach for someone new, or let them hold you","Smile at three different people"
+],
+[
+"Clap, wave or bounce to music","Grab someone’s glasses, hair or jewelry"
+]
+],
+[
+[
+"Get someone to say “She’s so cute!”","Get someone to use a baby voice"
+],
+[
+"Get someone to make a silly face at you","Get someone to play peekaboo with you"
+]
+]
+]
+};
+const M={"Cassandra":"all","Victor":"all","DeShun":"all","Jettie":"all","AJ":"tot","Nina":"all","Harvey":"all","DJ":"all","Devyn":"teen","Italee":"teen","Noriah":"kid","Lydia":"all","Tori":"all","MeiAngelo":"all","Kyla":"all","Tyler":"all","Kendall":"all","Kayla":"all","Kimora":"baby","Anthony Jr.":"all","Anthony III":"kid","Jackie":"kid"};
+const HELPERS={"Kimora":["Kyla","Kendall"]}; // little ones whose missions live on someone else's page
+const GAMES=["Imposter","Heads Up","Grab the Mic","Uno","Spades","Family Feud"];
+
+const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const mem={get(k){try{return localStorage.getItem("trip27-"+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem("trip27-"+k):localStorage.setItem("trip27-"+k,v)}catch{}}};
+let entries={},setup={},store=null,showAll=false,peek=false,ask=null,editing=null,busy=false,ready=false;
+let d={mode:"solo",who:[],team:null,touched:false};
+let me=mem.get("me");
+
+const players=()=>[...Object.keys(M),"Chasity",...(setup.players?.list||[])].map(n=>({id:slug(n),n}));
+const name=id=>players().find(p=>p.id===id)?.n||id;
+const teams=()=>(setup.teams?.list||[]).map(t=>({...t,members:t.members||[]}));
+const seed=()=>+setup.missions?.seed||2027;
+let drawn={},drawnFor=null;
+function missions(){ // same draw on every phone, no repeats between people
+  if(drawnFor===seed())return drawn;
+  let a=drawnFor=seed();const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  drawn={};for(const n in M)drawn[n]=[];
+  for(const g in POOL)for(const lv of POOL[g])for(const l of lv){const p=[...l];for(let i=p.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[p[i],p[j]]=[p[j],p[i]]}Object.keys(M).filter(n=>M[n]===g).forEach((n,i)=>drawn[n].push(p[i]))}
+  return drawn;
+}
+const rows=()=>Object.entries(entries).map(([id,e])=>({id,...e,who:e.who||[],pts:+e.pts||0})).sort((a,b)=>b.ts-a.ts);
+const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a.at(-1);
+
+/* ---------- itinerary ---------- */
+const clock=t=>{if(!t)return"Arrive";let[h,m]=t.split(":");return(h%12||12)+":"+m+(h<12?"a":"p")};
+const at=(day,t)=>Date.parse(day+"T"+(t||"00:00")+":00-06:00");
+const dir=k=>`<a class="dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(PLACE[k][1])}" aria-label="Directions to ${E(PLACE[k][0])}"><svg width="15" height="19" viewBox="0 0 15 19" aria-hidden="true"><path fill="currentColor" d="M7.500 0a7.500 7.500 0 0 0-7.500 7.500C0 13 7.500 19 7.500 19S15 13 15 7.500A7.500 7.500 0 0 0 7.500 0Zm0 10.500a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${E(PLACE[k][0])}</a>`;
+let day=null;
+function plan(){
+  const now=Date.now(),all=DAYS.flatMap(([D,n,,ev])=>ev.map(e=>({D,n,e,s:at(D,e[0])})));
+  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago"}).format(now);
+  const cur=all.filter(x=>x.s<=now&&x.D===today).at(-1),nx=all.find(x=>x.s>now);
+  if(day==null)day=Math.max(0,DAYS.findIndex(x=>x[0]===today)),day=now>at("2027-01-03")?2:day;
+  $("tabs").innerHTML=DAYS.map((x,i)=>`<button data-day="${i}" aria-pressed="${i===day}">${x[1].slice(0,3)} ${x[1].split(", ")[1]}</button>`).join("");
+  $("days").innerHTML=DAYS.map(([D,n,w,ev],i)=>`<div class="day${i===day?" on":""}"><h3>${n}<span>${w}</span></h3>${ev.map(e=>{const s=at(D,e[0]);return`<div class="ev${cur&&cur.e===e?" now":s<now&&!(cur&&cur.e===e)?" past":""}"><time>${clock(e[0])}</time><div><b>${E(e[1])}</b>${e[2]?`<p>${E(e[2])}</p>`:""}${e[3].map(dir).join("")}</div></div>`}).join("")}</div>`).join("");
+  const c=(lab,x)=>`<small>${lab}</small><b>${E(x.e[1])}</b><span>${x.n.split(",")[0]}, ${x.e[0]?clock(x.e[0]).replace(/a$/," am").replace(/p$/," pm"):"on arrival"}</span><div>${x.e[3].map(dir).join(" &nbsp; ")}</div>`;
+  const first=cur&&!cur.e[0];
+  $("next").innerHTML=first?c("First stop",cur):nx?c(nx===all[0]?"First stop":"Up next",nx):`<small>That's a wrap</small><b>Safe travels home</b><span>Check the final scores below</span>`;
+}
+$("tabs").onclick=e=>{const b=e.target.closest("[data-day]");if(b){day=+b.dataset.day;plan()}};
+
+/* ---------- scores ---------- */
+function totals(){
+  const t={};for(const p of players())t[p.id]={id:p.id,n:p.n,g:0,t:0,m:0,sum:0};
+  for(const r of rows())for(const w of r.who){const x=t[w]||(t[w]={id:w,n:w,g:0,t:0,m:0,sum:0});x[r.kind==="mission"?"m":r.kind==="team"?"t":"g"]+=r.pts;x.sum+=r.pts}
+  return Object.values(t).sort((a,b)=>b.sum-a.sum||a.n.localeCompare(b.n));
+}
+function board(){
+  const t=totals(),max=Math.max(1,...t.map(x=>x.sum)),top=t.filter(x=>x.sum>0&&x.sum===t[0].sum);
+  $("board").style.setProperty("--n",Math.ceil(t.length/2));
+  $("board").innerHTML=t.map(x=>{const rk=x.sum>0?1+t.filter(y=>y.sum>x.sum).length:"",b=[["Games",x.g],["Teams",x.t],["Missions",x.m]].filter(y=>y[1]);
+    return`<li class="${rk===1?"lead1":""}"><span class="rk">${rk}</span><span class="nm">${E(x.n)}</span><span class="pt">${x.sum}</span>${b.length?`<div class="bar" aria-hidden="true">${[x.g,x.t,x.m].map(v=>`<i style="width:${Math.max(0,v)/max*100}%"></i>`).join("")}</div><span class="br">${b.map(y=>y.join(" ")).join(" · ")}</span>`:""}</li>`}).join("");
+  $("lead").textContent=!ready?"Loading the scores…":top.length?`${list(top.map(x=>x.n))} ${top.length>1?"are tied for the lead":"is in the lead"} with ${top[0].sum} points.`:"No points yet. The first win or secret mission takes the lead.";
+}
+function hist(){
+  const r=rows(),v=showAll?r:r.slice(0,8);
+  $("hist").innerHTML=v.map(x=>`<li><div><b>${E(x.kind==="team"&&x.team?x.team:list(x.who.map(name)))}</b><small>${x.kind==="mission"?"Secret mission":E(x.game||"Game")}${x.kind==="team"?" · "+E(list(x.who.map(name))):""} · ${E(new Date(+x.ts).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}))}</small></div><strong>${x.pts>0?"+":""}${x.pts}</strong>${x.kind==="mission"?"":`<button class="txt" data-del="${E(x.id)}" aria-label="Remove ${E(x.game||"this win")}">Remove</button>`}</li>`).join("")||`<li><div>${ready?"Wins will show up here as people log them.":"Loading…"}</div></li>`;
+  $("more").hidden=r.length<=8;$("more").textContent=showAll?"Show fewer":`Show all ${r.length}`;
+}
+$("more").onclick=()=>{showAll=!showAll;hist()};
+$("hist").onclick=e=>{const b=e.target.closest("[data-del]");if(b)remove(b.dataset.del,"Removed")};
+
+/* ---------- log a win ---------- */
+const chips=(on,attr)=>players().map(p=>`<button type="button" ${attr}="${E(p.id)}" aria-pressed="${on.includes(p.id)}">${E(p.n)}</button>`).join("");
+function who(){
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===d.mode));
+  $("ptl").textContent=d.mode==="team"?"Points for each person on the team":"Points for the winner";
+  $("quick").innerHTML=[5,10,20,50].map(n=>`<button type="button" data-q="${n}" aria-label="${n} points">${n}</button>`).join("");
+  if(d.mode==="solo"){$("who").innerHTML=`<div class="f" role="group" aria-label="Who won?"><span class="lbl">Who won? Tap more than one for a tie.</span><div class="row">${chips(d.who,"data-p")}</div></div>`;return}
+  const ts=teams();
+  $("who").innerHTML=`<div class="f"><span class="lbl">Which team won?</span>${ts.map(t=>editing===t.id?`<div class="team"><label for="tn">Team name</label><input type="text" id="tn" maxlength="30" value="${E(t.name)}"><p style="margin:10px 0 8px">Tap to add or remove. Adding someone takes them off their other team.</p><div class="row">${chips(t.members,"data-tm")}</div><div class="row" style="margin-top:10px"><button type="button" class="go" data-done>Done</button><button type="button" class="txt" data-tdel="${E(t.id)}">Delete team</button></div></div>`
+   :`<div class="team${d.team===t.id?" sel":""}"><div class="row"><h3>${E(t.name)}</h3><button type="button" class="txt" data-edit="${E(t.id)}" aria-label="Edit ${E(t.name)}">Edit</button></div><p>${t.members.length?E(list(t.members.map(name))):"Nobody yet"}</p><button type="button" data-t="${E(t.id)}" aria-pressed="${d.team===t.id}" style="margin-top:8px" aria-label="${E(t.name)} won">${d.team===t.id?"Winner":"They won"}</button></div>`).join("")||`<p style="margin-bottom:12px">No teams yet. Shuffle everyone, or build teams by hand.</p>`}
+   <div class="row"><button type="button" data-shuf="2">Shuffle into 2 teams</button><button type="button" data-shuf="3">Shuffle into 3</button><button type="button" data-shuf="4">Shuffle into 4</button><button type="button" data-newt>Add a team</button></div></div>`;
+}
+const saveTeams=l=>put("setup","teams",{list:l});
+$("form").onclick=async e=>{
+  const b=e.target.closest("button");if(!b||b.id==="save")return;const x=b.dataset;$("ferr").textContent="";
+  if(x.mode){if(d.mode!==x.mode)$("game").value="";d.mode=x.mode;if(!d.touched)$("pts").value=d.mode==="team"?20:10;who()}
+  else if(x.q){$("pts").value=x.q;d.touched=true}
+  else if(x.p){d.who=d.who.includes(x.p)?d.who.filter(i=>i!==x.p):[...d.who,x.p];b.setAttribute("aria-pressed",d.who.includes(x.p))}
+  else if(x.t){d.team=x.t;who()}
+  else if(x.edit){editing=x.edit;who()}
+  else if("done"in x){const v=$("tn").value.trim(),id=editing;editing=null;const old=teams();await saveTeams(old.map(t=>t.id===id?{...t,name:v||t.name}:t));who()}
+  else if(x.tm){const typed=$("tn").value,on=!teams().find(t=>t.id===editing)?.members.includes(x.tm);await saveTeams(teams().map(t=>({...t,name:t.id===editing&&typed.trim()?typed.trim():t.name,members:t.id===editing&&on?[...t.members,x.tm]:t.members.filter(m=>m!==x.tm)})));who()}
+  else if(x.tdel){const old=teams();editing=null;if(d.team===x.tdel)d.team=null;if(await saveTeams(old.filter(t=>t.id!==x.tdel)))toast("Team deleted",()=>saveTeams(old));who()}
+  else if("newt"in x){const id="t"+Date.now().toString(36);editing=id;await saveTeams([...teams(),{id,name:"Team "+(teams().length+1),members:[]}]);who()}
+  else if(x.shuf){const n=+x.shuf,old=teams(),p=players().map(q=>q.id);for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
+    const nm=["Team Pink","Team Gold","Team Purple","Team Ruby"],stamp=Date.now().toString(36);d.team=null;editing=null;
+    if(await saveTeams(Array.from({length:n},(_,i)=>({id:"t"+stamp+i,name:nm[i],members:p.filter((_,k)=>k%n===i)}))))toast("Teams shuffled",()=>saveTeams(old));who()}
+};
+$("pts").oninput=()=>d.touched=true;
+$("form").onsubmit=async e=>{
+  e.preventDefault();if(busy)return;const err=t=>$("ferr").textContent=t;err("");
+  const pts=Number($("pts").value),t=teams().find(x=>x.id===d.team),w=d.mode==="solo"?d.who:t?.members||[];
+  if(!w.length)return err(d.mode==="solo"?"Tap who won first.":t?"That team has nobody on it yet. Tap Edit to add people.":"Tap the team that won first.");
+  if(!Number.isInteger(pts)||!pts||Math.abs(pts)>500)return err("Points should be a whole number up to 500.");
+  const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),game=$("game").value.trim();
+  busy=true;$("save").disabled=true;$("save").textContent="Saving…";
+  const ok=await put("entries",id,{kind:d.mode,who:[...w],game,pts,ts:Date.now(),...(d.mode==="team"?{team:t.name}:{})});
+  busy=false;$("save").disabled=false;$("save").textContent="Add to the scoreboard";
+  if(ok){toast(`${d.mode==="team"?t.name:list(w.map(name))}: ${pts>0?"+":""}${pts}${d.mode==="team"||w.length>1?" each":""}`,()=>del("entries",id));d.who=[];d.team=null;who()}
+};
+
+/* ---------- secret missions ---------- */
+const mid=(p,l,i)=>`m-${p}-${seed()}-${l}-${i}`;
+function secret(){
+  const p=players().find(x=>x.id===me),box=$("mine");
+  $("extras").innerHTML=(setup.players?.list||[]).map(n=>`<button data-rm="${E(n)}" aria-label="Remove ${E(n)}">${E(n)} ×</button>`).join("");
+  if(!p||!M[p.n]||HELPERS[p.n]){box.innerHTML=`<p class="lbl">Who are you? Only open your own.</p><div class="row">${Object.keys(M).filter(n=>!HELPERS[n]).map(n=>`<button data-me="${slug(n)}">${E(n)}</button>`).join("")}</div>`;return}
+  const kids=Object.keys(HELPERS).filter(k=>HELPERS[k].includes(p.n)),count=n=>missions()[n].filter((_,k)=>entries[mid(slug(n),k>>1,k%2)]).length;
+  const cards=n=>`<div>${LEVELS.map(([t,pt],l)=>`<div class="lv"><h3>${t}<span>${pt} points</span></h3>${[0,1].map(i=>{const id=mid(slug(n),l,i),dn=entries[id];return`<div class="tk${dn?" done":""}"><p>${E(missions()[n][l*2+i])}</p>${dn?`<span class="row"><b>Done, +${+dn.pts}</b><button class="txt" data-un="${id}">Undo</button></span>`:ask===id?`<span class="row"><b>Did Chasity say yes?</b><button class="go" data-yes="${slug(n)},${l},${i}">Yes, log it</button><button data-no>Not yet</button></span>`:`<button data-ask="${id}">${n===p.n?"I did it":E(n)+" did it"}</button>`}</div>`}).join("")}</div>`).join("")}</div>`;
+  box.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h3 style="font-size:27px">${E(p.n)}'s missions</h3><p style="color:var(--soft)">${count(p.n)} of 6 done${kids.map(k=>`, ${E(k)} ${count(k)} of 6`).join("")}</p></div><div class="row"><button class="go" id="peek">${peek?"Hide, someone's coming":"Show my missions"}</button><button class="txt" id="swap">Not ${E(p.n)}?</button></div></div>`
+    +(peek?cards(p.n)+kids.map(k=>`<h3 style="font-size:27px;margin:30px 0 4px">${E(k)}'s missions</h3><p style="color:var(--soft);margin-bottom:14px">${E(list(HELPERS[k]))} help ${E(k)} with these. Either one can log them, and the points go to ${E(k)}.</p>${cards(k)}`).join(""):"");
+}
+$("mine").onclick=async e=>{
+  const b=e.target.closest("button");if(!b)return;const x=b.dataset;
+  if(x.me){me=x.me;peek=false;mem.set("me",me)}
+  else if(b.id==="peek"){peek=!peek;ask=null}
+  else if(b.id==="swap"){me=null;peek=false;ask=null;mem.set("me",null)}
+  else if(x.ask)ask=x.ask;else if("no"in x)ask=null;
+  else if(x.yes){const[w,l,i]=x.yes.split(","),id=mid(w,l,i);b.disabled=true;b.textContent="Saving…";if(await put("entries",id,{kind:"mission",who:[w],pts:LEVELS[l][1],ts:Date.now()})){ask=null;toast(`Shhh. +${LEVELS[l][1]} points`)}}
+  else if(x.un)return remove(x.un,"Mission put back");
+  secret();
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&peek){peek=false;ask=null;secret()}});
+$("resh").onclick=async()=>{const o=seed();if(await put("setup","missions",{seed:Math.floor(Math.random()*1e9)+1}))toast("Everyone has new missions",()=>put("setup","missions",{seed:o}))};
+$("addb").onclick=async()=>{const n=$("addn").value.trim();if(!n||!slug(n))return;if(players().some(p=>p.id===slug(n)))return toast(n+" is already playing");if(await put("setup","players",{list:[...(setup.players?.list||[]),n]})){$("addn").value="";toast(n+" is in")}};
+$("extras").onclick=async e=>{const n=e.target.dataset.rm,o=setup.players?.list||[];if(n&&await put("setup","players",{list:o.filter(x=>x!==n)}))toast(n+" removed",()=>put("setup","players",{list:o}))};
+
+/* ---------- saving ---------- */
+let tt;function toast(m,undo){clearTimeout(tt);const t=$("toast");t.textContent=m;if(undo){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,6000)}
+function note(m){$("status").textContent=m||"";$("status").hidden=!m}
+async function put(c,id,v){if(!store||!ready){toast("Still connecting. Try again in a second.");return false}try{await store.put(c,id,v);(c==="entries"?entries:setup)[id]=v;draw();return true}catch(e){toast(e.said||"That didn't save. Check your signal and try again.");return false}}
+async function del(c,id){try{await store.del(c,id);delete(c==="entries"?entries:setup)[id];draw();return true}catch(e){toast(e.said||"That didn't save. Check your signal and try again.");return false}}
+async function remove(id,msg){const v=entries[id];if(v&&await del("entries",id))toast(msg,()=>put("entries",id,v))}
+function draw(){
+  board();hist();if(!editing&&!$("who").contains(document.activeElement)||!$("who").innerHTML)who();secret();
+  $("games").innerHTML=[...new Set([...GAMES,...rows().map(r=>r.game).filter(Boolean)])].map(g=>`<option value="${E(g)}">`).join("");
+}
+function sheetStore(url){ // Google Sheet through Apps Script, shared by everyone with the link
+  const call=async(o,tries=2)=>{for(;;)try{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(url.trim()+(o?"":"?t="+Date.now()),{redirect:"follow",signal:c.signal,...o});const v=await r.json();if(!v.ok)throw Object.assign(Error(v.error),{said:v.error});return v}finally{clearTimeout(t)}}catch(e){if(e.said||--tries<1)throw e;await new Promise(r=>setTimeout(r,1200))}};
+  let fails=0,writes=0,wrote=0,busyPull=false;
+  const pull=async()=>{if(busyPull)return;busyPull=true;const w=wrote;try{const v=await call();fails=0;note("");if(!writes&&w===wrote){for(const e of Object.values(v.entries))e.who=e.who.map(slug);entries=v.entries;setup=v.setup;ready=true;draw()}}catch(e){if(++fails>1)note("Can't reach the scoreboard right now. Scores may be out of date.")}finally{busyPull=false}};
+  pull();setInterval(()=>document.hidden||pull(),20000);document.addEventListener("visibilitychange",()=>document.hidden||pull());
+  // plain-text posts, one at a time, so the browser lets them through to Google
+  let line=Promise.resolve();const send=(table,id,value)=>{const go=async()=>{writes++;try{await call({method:"POST",body:JSON.stringify({table,id,value})})}finally{writes--;wrote++}};const p=line.then(go,go);line=p.catch(()=>{});return p};
+  return{put:(c,i,v)=>send(c,i,c==="entries"?{...v,who:v.who.map(name)}:v),del:(c,i)=>send(c,i,null)};
+}
+function phoneStore(){ // no shared database yet
+  let v={};try{v=JSON.parse(mem.get("data")||"{}")}catch{}
+  entries=v.entries||{};setup=v.setup||{};ready=true;note("Test mode: points save on this device only until the shared scoreboard is connected.");
+  const w=(c,i,x)=>{const n={entries:{...entries},setup:{...setup}};x?n[c][i]=x:delete n[c][i];mem.set("data",JSON.stringify(n))};
+  return{put:async(c,i,x)=>w(c,i,x),del:async(c,i)=>w(c,i)};
+}
+async function claudeStore(){
+  const slow=setTimeout(()=>note("Still connecting to the scoreboard…"),10000);
+  const db=await window.claude.use("db");
+  if(!db){clearTimeout(slow);ready=false;note("Sign in to Claude to see and save scores here. The itinerary works either way.");$("lead").textContent="Scores aren't available in this view.";$("hist").innerHTML="";return null}
+  const got={};const sub=(c,f)=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());f(o);if(!s.metadata.fromCache)got[c]=1;if(got.entries&&got.setup){ready=true;clearTimeout(slow);note("")}draw()},()=>note("Lost the scoreboard. Reload the page to reconnect."));
+  sub("entries",o=>entries=o);sub("setup",o=>setup=o);
+  return{put:(c,i,v)=>db.doc(c+"/"+i).set(v),del:(c,i)=>db.doc(c+"/"+i).delete()};
+}
+async function boot(){
+  plan();draw();setInterval(plan,60000);
+  store=SHEET_URL?sheetStore(SHEET_URL):window.claude?.use?await claudeStore():phoneStore();
+  if(ready)draw();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({d,game:$("game").value,pts:$("pts").value}));
+const start=s=>{if(s?.d){d=s.d;$("game").value=s.game||"";$("pts").value=s.pts||10}boot()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>

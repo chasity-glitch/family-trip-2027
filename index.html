@@ -22,7 +22,7 @@ button.go{background:var(--rose);color:#2a0a1c;border-color:var(--rose);font-wei
 button:disabled{opacity:.5;cursor:default}
 button.txt{border:0;color:var(--pink);text-decoration:underline;padding:8px}
 button[aria-pressed=true],button[aria-selected=true]{background:var(--pink);color:#2a0a1c;border-color:var(--pink)}
-input[type=text],input[type=number],select{font-size:17px;min-height:46px;width:100%;border-radius:10px;border:1px solid #a878a0;background:#34153f;padding:8px 12px}
+input[type=text],input[type=password],input[type=number],select{font-size:17px;min-height:46px;width:100%;border-radius:10px;border:1px solid #a878a0;background:#34153f;padding:8px 12px}
 ::placeholder{color:#c9a9c4;opacity:1}
 :focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 a{color:var(--pink)}[hidden]{display:none!important}
@@ -73,7 +73,7 @@ nav a:hover{color:var(--pink)}
 <div id="next"><small>First stop</small><b>Lunch at Mi Padres</b><span>Thursday, on arrival</span></div>
 </div>
 </header>
-<nav aria-label="Page sections"><a href="#plan">Itinerary</a><a href="#scores">Scores</a><a href="#log">Log a win</a><a href="#secret">Secret</a></nav>
+<nav aria-label="Page sections"><a href="#plan">Itinerary</a><a href="#scores">Scores</a><a href="#log">Log my win</a><a href="#secret">Secret</a></nav>
 <div id="status" role="status" hidden></div>
 
 <style>
@@ -128,15 +128,16 @@ nav a:hover{color:var(--pink)}
 #hist div{flex:1}#hist small{color:var(--soft);font-size:15px;display:block}#hist b{font-size:18px}#hist strong{font-size:20px}
 </style>
 <section class="band" id="log">
-<h2>Log a win</h2>
-<p class="lead">Won something? Add it here and the scoreboard updates for everyone.</p>
+<h2>Log my win</h2>
+<p class="lead">Only winners log. If you won, add it here yourself. If someone else won, let them log it on their own phone.</p>
 <div class="cols">
 <form id="form">
-<div class="f row" role="group" aria-label="Kind of win"><button type="button" data-mode="solo" aria-pressed="true">Someone won</button><button type="button" data-mode="team" aria-pressed="false">A team won</button></div>
+<div class="f row" role="group" aria-label="Kind of win"><button type="button" data-mode="solo" aria-pressed="true">I won</button><button type="button" data-mode="team" aria-pressed="false">My team won</button></div>
 <div id="who"></div>
-<div class="f"><label for="game">What game?</label><input type="text" id="game" list="games" maxlength="60" autocomplete="off" placeholder="Imposter, Heads Up, cup stack…"><datalist id="games"></datalist></div>
+<div class="f"><label for="game">What did you win?</label><input type="text" id="game" list="games" maxlength="60" autocomplete="off" placeholder="Imposter, Heads Up, cup stack…"><datalist id="games"></datalist></div>
 <fieldset class="f"><legend id="ptl">Points for the winner</legend><div class="row"><input type="number" id="pts" inputmode="numeric" min="-500" max="500" step="1" value="10" aria-labelledby="ptl"><span id="quick" class="row"></span></div></fieldset>
-<button class="go" id="save" style="width:100%;min-height:54px;font-size:20px">Add to the scoreboard</button>
+<button class="go" id="save" style="width:100%;min-height:54px;font-size:20px">Log my win</button>
+<div id="dup" class="team" role="alert" style="margin-top:12px" hidden></div>
 <p id="ferr" role="alert" style="color:var(--glow);font-weight:600;margin-top:8px"></p>
 </form>
 <div><h3 style="margin-bottom:10px">Latest points</h3><ul id="hist"></ul><button class="txt" id="more" hidden>Show all</button></div>
@@ -321,7 +322,7 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const mem={get(k){try{return localStorage.getItem("trip27-"+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem("trip27-"+k):localStorage.setItem("trip27-"+k,v)}catch{}}};
 let entries={},setup={},store=null,showAll=false,peek=false,ask=null,editing=null,busy=false,ready=false;
 let d={mode:"solo",who:[],team:null,touched:false};
-let me=mem.get("me"),pass="";try{pass=sessionStorage.getItem("trip27-pass")||""}catch{}
+let me=mem.get("me"),la=mem.get("logas")||me,picking=false,pass="";try{pass=sessionStorage.getItem("trip27-pass")||""}catch{}
 
 const players=()=>[...Object.keys(M),"Chasity",...(setup.players?.list||[])].map(n=>({id:slug(n),n}));
 const name=id=>players().find(p=>p.id===id)?.n||id;
@@ -385,45 +386,60 @@ $("more").onclick=()=>{showAll=!showAll;hist()};
 $("hist").onclick=e=>{const b=e.target.closest("[data-del]");if(b)remove(b.dataset.del,"Removed")};
 
 /* ---------- log a win ---------- */
+const saveText=()=>d.mode==="team"?"Log my team's win":"Log my win";
+const myTeam=()=>teams().find(t=>t.members.includes(la));
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?"just now":m===1?"1 minute ago":m+" minutes ago"};
+// the same win logged again within 20 minutes
+const twin=(w,g,t)=>rows().find(r=>r.kind===d.mode&&Date.now()-r.ts<12e5&&slug(r.game||"")===slug(g)&&(t?r.team===t.name:r.who.length===1&&r.who[0]===w[0]));
+const nodup=()=>{$("dup").hidden=true;$("dup").innerHTML=""};
 const chips=(on,attr)=>players().map(p=>`<button type="button" ${attr}="${E(p.id)}" aria-pressed="${on.includes(p.id)}">${E(p.n)}</button>`).join("");
 function who(){
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===d.mode));
-  $("ptl").textContent=d.mode==="team"?"Points for each person on the team":"Points for the winner";
+  $("ptl").textContent=d.mode==="team"?"Points for each person on my team":"Points";if(!busy)$("save").textContent=saveText();
   $("quick").innerHTML=[5,10,20,50].map(n=>`<button type="button" data-q="${n}" aria-label="${n} points">${n}</button>`).join("");
-  if(d.mode==="solo"){$("who").innerHTML=`<div class="f" role="group" aria-label="Who won?"><span class="lbl">Who won? Tap more than one for a tie.</span><div class="row">${chips(d.who,"data-p")}</div></div>`;return}
-  const ts=teams();
-  $("who").innerHTML=`<div class="f"><span class="lbl">Which team won?</span>${ts.map(t=>editing===t.id?`<div class="team"><label for="tn">Team name</label><input type="text" id="tn" maxlength="30" value="${E(t.name)}"><p style="margin:10px 0 8px">Tap to add or remove. Adding someone takes them off their other team.</p><div class="row">${chips(t.members,"data-tm")}</div><div class="row" style="margin-top:10px"><button type="button" class="go" data-done>Done</button><button type="button" class="txt" data-tdel="${E(t.id)}">Delete team</button></div></div>`
-   :`<div class="team${d.team===t.id?" sel":""}"><div class="row"><h3>${E(t.name)}</h3><button type="button" class="txt" data-edit="${E(t.id)}" aria-label="Edit ${E(t.name)}">Edit</button></div><p>${t.members.length?E(list(t.members.map(name))):"Nobody yet"}</p><button type="button" data-t="${E(t.id)}" aria-pressed="${d.team===t.id}" style="margin-top:8px" aria-label="${E(t.name)} won">${d.team===t.id?"Winner":"They won"}</button></div>`).join("")||`<p style="margin-bottom:12px">No teams yet. Shuffle everyone, or build teams by hand.</p>`}
+  const mine=players().some(p=>p.id===la),as=mine&&!picking?`<div class="f row"><span class="lbl" style="margin:0">Logging as ${E(name(la))}</span><button type="button" class="txt" data-sw>Not ${E(name(la))}?</button></div>`:`<div class="f" role="group" aria-label="Who are you?"><span class="lbl">Who are you?</span><div class="row">${chips([la],"data-p")}</div></div>`;
+  if(d.mode==="solo"){$("who").innerHTML=as;return}
+  const ts=teams(),mt=mine&&myTeam();
+  $("who").innerHTML=as+`<div class="f"><span class="lbl">${mt?"My team":mine&&ts.length?"You're not on a team yet. Tap Edit on yours to add yourself.":"Teams"}</span><p style="margin-bottom:12px">Pick one person to log for the whole team.</p>${ts.map(t=>editing===t.id?`<div class="team"><label for="tn">Team name</label><input type="text" id="tn" maxlength="30" value="${E(t.name)}"><p style="margin:10px 0 8px">Tap to add or remove. Adding someone takes them off their other team.</p><div class="row">${chips(t.members,"data-tm")}</div><div class="row" style="margin-top:10px"><button type="button" class="go" data-done>Done</button><button type="button" class="txt" data-tdel="${E(t.id)}">Delete team</button></div></div>`
+   :`<div class="team${mt&&mt.id===t.id?" sel":""}"><div class="row"><h3>${E(t.name)}</h3><button type="button" class="txt" data-edit="${E(t.id)}" aria-label="Edit ${E(t.name)}">Edit</button></div><p>${t.members.length?E(list(t.members.map(name))):"Nobody yet"}</p></div>`).join("")||`<p style="margin-bottom:12px">No teams yet. Shuffle everyone, or build teams by hand.</p>`}
    <div class="row"><button type="button" data-shuf="2">Shuffle into 2 teams</button><button type="button" data-shuf="3">Shuffle into 3</button><button type="button" data-shuf="4">Shuffle into 4</button><button type="button" data-newt>Add a team</button></div></div>`;
 }
 const saveTeams=l=>put("setup","teams",{list:l});
 $("form").onclick=async e=>{
-  const b=e.target.closest("button");if(!b||b.id==="save")return;const x=b.dataset;$("ferr").textContent="";
+  const b=e.target.closest("button");if(!b||b.id==="save")return;const x=b.dataset;$("ferr").textContent="";if(!("again"in x))nodup();
   if(x.mode){if(d.mode!==x.mode)$("game").value="";d.mode=x.mode;if(!d.touched)$("pts").value=d.mode==="team"?20:10;who()}
   else if(x.q){$("pts").value=x.q;d.touched=true}
-  else if(x.p){d.who=d.who.includes(x.p)?d.who.filter(i=>i!==x.p):[...d.who,x.p];b.setAttribute("aria-pressed",d.who.includes(x.p))}
-  else if(x.t){d.team=x.t;who()}
+  else if(x.p){la=x.p;picking=false;mem.set("logas",la);who()}
+  else if("sw"in x){picking=true;who()}
+  else if("again"in x){nodup();logWin(true)}
+  else if("skip"in x){nodup();$("game").value="";toast("Okay, not logged again")}
   else if(x.edit){editing=x.edit;who()}
   else if("done"in x){const v=$("tn").value.trim(),id=editing;editing=null;const old=teams();await saveTeams(old.map(t=>t.id===id?{...t,name:v||t.name}:t));who()}
   else if(x.tm){const typed=$("tn").value,on=!teams().find(t=>t.id===editing)?.members.includes(x.tm);await saveTeams(teams().map(t=>({...t,name:t.id===editing&&typed.trim()?typed.trim():t.name,members:t.id===editing&&on?[...t.members,x.tm]:t.members.filter(m=>m!==x.tm)})));who()}
-  else if(x.tdel){const old=teams();editing=null;if(d.team===x.tdel)d.team=null;if(await saveTeams(old.filter(t=>t.id!==x.tdel)))toast("Team deleted",()=>saveTeams(old));who()}
+  else if(x.tdel){const old=teams();editing=null;if(await saveTeams(old.filter(t=>t.id!==x.tdel)))toast("Team deleted",()=>saveTeams(old));who()}
   else if("newt"in x){const id="t"+Date.now().toString(36);editing=id;await saveTeams([...teams(),{id,name:"Team "+(teams().length+1),members:[]}]);who()}
   else if(x.shuf){const n=+x.shuf,old=teams(),p=players().map(q=>q.id);for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
-    const nm=["Team Pink","Team Gold","Team Purple","Team Ruby"],stamp=Date.now().toString(36);d.team=null;editing=null;
+    const nm=["Team Pink","Team Gold","Team Purple","Team Ruby"],stamp=Date.now().toString(36);editing=null;
     if(await saveTeams(Array.from({length:n},(_,i)=>({id:"t"+stamp+i,name:nm[i],members:p.filter((_,k)=>k%n===i)}))))toast("Teams shuffled",()=>saveTeams(old));who()}
 };
 $("pts").oninput=()=>d.touched=true;
-$("form").onsubmit=async e=>{
-  e.preventDefault();if(busy)return;const err=t=>$("ferr").textContent=t;err("");
-  const pts=Number($("pts").value),t=teams().find(x=>x.id===d.team),w=d.mode==="solo"?d.who:t?.members||[];
-  if(!w.length)return err(d.mode==="solo"?"Tap who won first.":t?"That team has nobody on it yet. Tap Edit to add people.":"Tap the team that won first.");
+$("form").onsubmit=e=>{e.preventDefault();logWin()};
+async function logWin(sure){
+  if(busy)return;const err=t=>$("ferr").textContent=t;err("");nodup();
+  const pts=Number($("pts").value),game=$("game").value.trim(),solo=d.mode==="solo";
+  if(!players().some(p=>p.id===la)||picking)return err("Tap your name first.");
+  if(!slug(game))return err("Type the name of the game.");
   if(!Number.isInteger(pts)||!pts||Math.abs(pts)>500)return err("Points should be a whole number up to 500.");
-  const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),game=$("game").value.trim();
   busy=true;$("save").disabled=true;$("save").textContent="Saving…";
-  const ok=await put("entries",id,{kind:d.mode,who:[...w],game,pts,ts:Date.now(),...(d.mode==="team"?{team:t.name}:{})});
-  busy=false;$("save").disabled=false;$("save").textContent="Add to the scoreboard";
-  if(ok){toast(`${d.mode==="team"?t.name:list(w.map(name))}: ${pts>0?"+":""}${pts}${d.mode==="team"||w.length>1?" each":""}`,()=>del("entries",id));d.who=[];d.team=null;who()}
-};
+  try{
+    if(!sure)await store?.fresh?.(); // see what everyone else just logged
+    const t=solo?null:myTeam(),w=solo?[la]:t?.members||[];if(!w.length)return err("You're not on a team yet. Tap Edit on your team to add yourself.");
+    const old=!sure&&twin(w,game,t);
+    if(old){$("dup").innerHTML=`<h3>Already logged</h3><p>${E(solo?"You":t.name)} got ${old.pts} points for ${E(old.game)} ${ago(old.ts)}. Is this a different round?</p><div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" data-again>Yes, log this one too</button><button type="button" class="go" data-skip>No, it's the same win</button></div>`;$("dup").hidden=false;return}
+    const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    if(await put("entries",id,{kind:d.mode,who:[...w],game,pts,ts:Date.now(),...(t?{team:t.name}:{})})){toast(`${solo?name(la):t.name}: ${pts>0?"+":""}${pts}${solo?"":" each"}`,()=>del("entries",id));$("game").value=""}
+  }finally{busy=false;$("save").disabled=false;$("save").textContent=saveText()}
+}
 
 /* ---------- secret missions ---------- */
 const mtext=(n,l,i)=>setup.missionText?.map?.[mid(slug(n),l,i)]||missions()[n][l*2+i];
@@ -519,12 +535,13 @@ function draw(){
 }
 function sheetStore(url){ // Google Sheet through Apps Script, shared by everyone with the link
   const call=async(o,tries=2)=>{for(;;)try{const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(url.trim()+(o?"":"?t="+Date.now()),{redirect:"follow",signal:c.signal,...o});const v=await r.json();if(!v.ok)throw Object.assign(Error(v.error),{said:v.error});return v}finally{clearTimeout(t)}}catch(e){if(e.said||--tries<1)throw e;await new Promise(r=>setTimeout(r,1200))}};
-  let fails=0,writes=0,wrote=0,busyPull=false;
-  const pull=async()=>{if(busyPull)return;busyPull=true;const w=wrote;try{const v=await call();fails=0;note("");if(!writes&&w===wrote){for(const e of Object.values(v.entries))e.who=e.who.map(slug);entries=v.entries;setup=v.setup;ready=true;draw()}}catch(e){if(++fails>1)note("Can't reach the scoreboard right now. Scores may be out of date.")}finally{busyPull=false}};
+  let fails=0,writes=0,wrote=0;
+  let going=null;const pull=()=>going||(going=pull1().finally(()=>going=null));
+  const pull1=async()=>{const w=wrote;try{const v=await call();fails=0;note("");if(!writes&&w===wrote){for(const e of Object.values(v.entries))e.who=e.who.map(slug);entries=v.entries;setup=v.setup;ready=true;draw()}}catch(e){if(++fails>1)note("Can't reach the scoreboard right now. Scores may be out of date.")}};
   pull();setInterval(()=>document.hidden||pull(),20000);document.addEventListener("visibilitychange",()=>document.hidden||pull());
   // plain-text posts, one at a time, so the browser lets them through to Google
   let line=Promise.resolve();const send=(table,id,value)=>{const go=async()=>{writes++;try{await call({method:"POST",body:JSON.stringify({table,id,value,...(pass?{pw:pass}:{})})})}finally{writes--;wrote++}};const p=line.then(go,go);line=p.catch(()=>{});return p};
-  return{put:(c,i,v)=>send(c,i,c==="entries"?{...v,who:v.who.map(name)}:v),del:(c,i)=>send(c,i,null),reset:()=>send("reset","all",null),login:pw=>call({method:"POST",body:JSON.stringify({table:"login",id:"x",pw})})};
+  return{fresh:pull,put:(c,i,v)=>send(c,i,c==="entries"?{...v,who:v.who.map(name)}:v),del:(c,i)=>send(c,i,null),reset:()=>send("reset","all",null),login:pw=>call({method:"POST",body:JSON.stringify({table:"login",id:"x",pw})})};
 }
 const solo=()=>({login:async()=>{},reset:async()=>{for(const i of Object.keys(entries))await store.del("entries",i)}}); // private copies have nobody to keep out
 function phoneStore(){ // no shared database yet

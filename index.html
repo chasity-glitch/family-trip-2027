@@ -184,7 +184,7 @@ const DAYS=[
 ["2026-12-31","Thursday, 12/31","Sunny, 62° / 40°",[["","Lunch at Mi Padres","",["mi"]],["12:30","Trip orientation","",["coates"]],["13:00","Tour of LSU","Walking or driving",["lsu"]],["14:00","Welcome to Laville","",["lav"]],["14:15","Red Stick shopping","",["ross","tj","dil"]],["18:00","Movie night at Coates","Dinner: pizza, wings, cheese sticks and movie snacks",["coates"]]]],
 ["2027-01-01","Friday, 1/1","Sunny, 66° / 46°",[["10:00","New Year's brunch","",["lav"]],["12:00","Vision boards at BRYC","",["bryc"]],["14:00","Lunch at Laville","Sandwiches, chips, fruit and cake",["lav"]],["17:00","Dinner: baby shower food","Fried chicken (with a non-spicy option), rotel, meatballs, and red beans and rice",[]],["17:30","Game night","Board games, card games, family games! Get ready to compete!",[]]]],
 ["2027-01-02","Saturday, 1/2","Partly sunny, 64° / 44°",[["10:00","Art hour","Create something to leave behind and something to take back!",[]],["12:00","Lunch at Laville","Chick-fil-A nuggets, fries, mac & cheese, salad and lemonade",["lav"]],["15:00","Family Feud","Creative family competitions, in teams. Steve Harvey will not be joining us, but there will be prizes!",[]],["17:00","Dinner and karaoke","Chipotle bowls and tacos",[]]]]];
-const LEVELS=[["Level one: you say something",5],["Level two: you do something",10],["Level three: get someone else to say or do something",15]];
+const LEVELS=[["Level one: you say something",5],["Level two: you do something",10],["Level three: get someone else to say or do something",15],["Family bonus: get them talking",15]];
 // Missions are drawn at random from these lists. Each level has [social, silly] lists, by age group.
 const POOL={
 "all": [
@@ -293,6 +293,26 @@ const POOL={
 ]
 ]
 };
+// Family missions: [mission, people it's about]. Nobody is given one about themselves.
+const FAMILY=[
+["Get DJ and Lydia to talk about how they met",["DJ","Lydia"]],
+["Get Cassandra to talk about something with the house",["Cassandra"]],
+["Get Victor, DeShun or Harvey to talk about their car",["Victor","DeShun","Harvey"]],
+["Get Jettie to talk about AJ",["Jettie","AJ"]],
+["Get Italee to talk about homecoming",["Italee"]],
+["Get Devyn, Noriah or Italee to do a TikTok",["Devyn","Noriah","Italee"]],
+["Get DeShun or Cassandra to talk about cooking",["DeShun","Cassandra"]],
+["Get Anthony III to talk about soccer or Percy Jackson",["Anthony III"]],
+["Get Jackie to show you one of his weapons",["Jackie"]],
+["Get Anthony Jr. to talk about his typewriters",["Anthony Jr."]],
+["Get anyone to talk about something they saw on TikTok",[]],
+["Get Nina to sing something",["Nina"]],
+["Get Nina or Harvey to talk about the house",["Nina","Harvey"]],
+["Get Harvey to talk about Aliyah",["Harvey"]],
+["Get Tyler and Kayla to talk about how they met",["Tyler","Kayla"]],
+["Get Kyla and Kendall to talk about Kimora",["Kyla","Kendall","Kimora"]],
+["Get anyone to laugh out loud",[]]];
+const LITTLE=[11,16]; // AJ and Kimora always get the two easy ones: Nina singing and a big laugh
 const M={"Cassandra":"all","Victor":"all","DeShun":"all","Jettie":"all","AJ":"tot","Nina":"all","Harvey":"all","DJ":"all","Devyn":"teen","Italee":"teen","Noriah":"kid","Lydia":"all","Tori":"all","MeiAngelo":"all","Kyla":"all","Tyler":"all","Kendall":"all","Kayla":"all","Kimora":"baby","Anthony Jr.":"all","Anthony III":"kid","Jackie":"kid"};
 const HELPERS={"Kimora":["Kyla","Kendall"]}; // little ones whose missions live on someone else's page
 const GAMES=["Imposter","Heads Up","Grab the Mic","Uno","Spades","Family Feud"];
@@ -314,6 +334,10 @@ function missions(){ // same draw on every phone, no repeats between people
   let a=drawnFor=seed();const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   drawn={};for(const n in M)drawn[n]=[];
   for(const g in POOL)for(const lv of POOL[g])for(const l of lv){const p=[...l];for(let i=p.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[p[i],p[j]]=[p[j],p[i]]}Object.keys(M).filter(n=>M[n]===g).forEach((n,i)=>drawn[n].push(p[i]))}
+  const used=FAMILY.map(()=>0),order=Object.keys(M);for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  const small=n=>M[n]==="tot"||M[n]==="baby",give=(n,k)=>{used[k]++;drawn[n].push(FAMILY[k][0])};
+  order.filter(small).forEach(n=>LITTLE.forEach(k=>give(n,k)));
+  for(let r=0;r<2;r++)for(const n of order)if(!small(n)){const ok=FAMILY.map((f,k)=>[used[k]+rnd()*.9,k]).filter(([,k])=>!FAMILY[k][1].includes(n)&&!drawn[n].includes(FAMILY[k][0])).sort((x,y)=>x[0]-y[0]);give(n,ok[0][1])}
   return drawn;
 }
 const rows=()=>Object.entries(entries).map(([id,e])=>({id,...e,who:e.who||[],pts:+e.pts||0})).sort((a,b)=>b.ts-a.ts);
@@ -407,7 +431,7 @@ function secret(){
   if(!p||!M[p.n]||HELPERS[p.n]){box.innerHTML=`<p class="lbl">Who are you? Only open your own.</p><div class="row">${Object.keys(M).filter(n=>!HELPERS[n]).map(n=>`<button data-me="${slug(n)}">${E(n)}</button>`).join("")}</div>`;return}
   const kids=Object.keys(HELPERS).filter(k=>HELPERS[k].includes(p.n)),count=n=>missions()[n].filter((_,k)=>entries[mid(slug(n),k>>1,k%2)]).length;
   const cards=n=>`<div>${LEVELS.map(([t,pt],l)=>`<div class="lv"><h3>${t}<span>${pt} points</span></h3>${[0,1].map(i=>{const id=mid(slug(n),l,i),dn=entries[id];return`<div class="tk${dn?" done":""}"><p>${E(missions()[n][l*2+i])}</p>${dn?`<span class="row"><b>Done, +${+dn.pts}</b><button class="txt" data-un="${id}">Undo</button></span>`:ask===id?`<span class="row"><b>Did Chasity say yes?</b><button class="go" data-yes="${slug(n)},${l},${i}">Yes, log it</button><button data-no>Not yet</button></span>`:`<button data-ask="${id}">${n===p.n?"I did it":E(n)+" did it"}</button>`}</div>`}).join("")}</div>`).join("")}</div>`;
-  box.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h3 style="font-size:27px">${E(p.n)}'s missions</h3><p style="color:var(--soft)">${count(p.n)} of 6 done${kids.map(k=>`, ${E(k)} ${count(k)} of 6`).join("")}</p></div><div class="row"><button class="go" id="peek">${peek?"Hide, someone's coming":"Show my missions"}</button><button class="txt" id="swap">Not ${E(p.n)}?</button></div></div>`
+  box.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h3 style="font-size:27px">${E(p.n)}'s missions</h3><p style="color:var(--soft)">${count(p.n)} of ${missions()[p.n].length} done${kids.map(k=>`, ${E(k)} ${count(k)} of ${missions()[k].length}`).join("")}</p></div><div class="row"><button class="go" id="peek">${peek?"Hide, someone's coming":"Show my missions"}</button><button class="txt" id="swap">Not ${E(p.n)}?</button></div></div>`
     +(peek?cards(p.n)+kids.map(k=>`<h3 style="font-size:27px;margin:30px 0 4px">${E(k)}'s missions</h3><p style="color:var(--soft);margin-bottom:14px">${E(list(HELPERS[k]))} help ${E(k)} with these. Either one can log them, and the points go to ${E(k)}.</p>${cards(k)}`).join(""):"");
 }
 $("mine").onclick=async e=>{

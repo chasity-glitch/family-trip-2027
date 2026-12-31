@@ -320,7 +320,7 @@ const GAMES=["Imposter","Heads Up","Grab the Mic","Uno","Spades","Family Feud"];
 const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const mem={get(k){try{return localStorage.getItem("trip27-"+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem("trip27-"+k):localStorage.setItem("trip27-"+k,v)}catch{}}};
-let entries={},setup={},store=null,showAll=false,peek=false,ask=null,editing=null,busy=false,ready=false;
+let entries={},setup={},store=null,showAll=false,peek=false,ask=null,busy=false,ready=false;
 let d={mode:"solo",who:[],team:null,touched:false};
 let me=mem.get("me"),la=mem.get("logas")||me,picking=false,pass="";try{pass=sessionStorage.getItem("trip27-pass")||""}catch{}
 
@@ -400,10 +400,11 @@ function who(){
   const mine=players().some(p=>p.id===la),as=mine&&!picking?`<div class="f row"><span class="lbl" style="margin:0">Logging as ${E(name(la))}</span><button type="button" class="txt" data-sw>Not ${E(name(la))}?</button></div>`:`<div class="f" role="group" aria-label="Who are you?"><span class="lbl">Who are you?</span><div class="row">${chips([la],"data-p")}</div></div>`;
   if(d.mode==="solo"){$("who").innerHTML=as;return}
   const ts=teams(),mt=mine&&myTeam();
-  $("who").innerHTML=as+`<div class="f"><span class="lbl">${mt?"My team":mine&&ts.length?"You're not on a team yet. Tap Edit on yours to add yourself.":"Teams"}</span><p style="margin-bottom:12px">Pick one person to log for the whole team.</p>${ts.map(t=>editing===t.id?`<div class="team"><label for="tn">Team name</label><input type="text" id="tn" maxlength="30" value="${E(t.name)}"><p style="margin:10px 0 8px">Tap to add or remove. Adding someone takes them off their other team.</p><div class="row">${chips(t.members,"data-tm")}</div><div class="row" style="margin-top:10px"><button type="button" class="go" data-done>Done</button><button type="button" class="txt" data-tdel="${E(t.id)}">Delete team</button></div></div>`
-   :`<div class="team${mt&&mt.id===t.id?" sel":""}"><div class="row"><h3>${E(t.name)}</h3><button type="button" class="txt" data-edit="${E(t.id)}" aria-label="Edit ${E(t.name)}">Edit</button></div><p>${t.members.length?E(list(t.members.map(name))):"Nobody yet"}</p></div>`).join("")||`<p style="margin-bottom:12px">No teams yet. Shuffle everyone, or build teams by hand.</p>`}
-   <div class="row"><button type="button" data-shuf="2">Shuffle into 2 teams</button><button type="button" data-shuf="3">Shuffle into 3</button><button type="button" data-shuf="4">Shuffle into 4</button><button type="button" data-newt>Add a team</button></div></div>`;
+  $("who").innerHTML=as+`<div class="f"><span class="lbl">${mt?"My team":!ts.length?"No teams yet. Chasity will set them up.":mine?"You're not on a team yet. Ask Chasity to add you.":"Teams"}</span>${ts.length?`<p style="margin-bottom:12px">Pick one person to log for the whole team.</p>`:""}${ts.map(t=>`<div class="team${mt&&mt.id===t.id?" sel":""}"><h3>${E(t.name)}</h3><p>${t.members.length?E(list(t.members.map(name))):"Nobody yet"}</p></div>`).join("")}</div>`;
 }
+const TEAMS=["The Boudin Bandits","Gumbo Goblins","Crawfish Chaos","The Beignet Brigade","Mosquito Magnets","Po'boy Posse","King Cake Babies","The Pothole Dodgers","Zydeco Zombies","Nutria Nation","Hot Sauce Hooligans","The Roux Crew","Swamp Divas","Gators in Flip-Flops","The Humidity Hairdos","Cracklin' Cousins"];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const newName=()=>mix(TEAMS).find(n=>!teams().some(t=>t.name===n))||"Team "+(teams().length+1);
 const saveTeams=l=>put("setup","teams",{list:l});
 $("form").onclick=async e=>{
   const b=e.target.closest("button");if(!b||b.id==="save")return;const x=b.dataset;$("ferr").textContent="";if(!("again"in x))nodup();
@@ -413,14 +414,6 @@ $("form").onclick=async e=>{
   else if("sw"in x){picking=true;who()}
   else if("again"in x){nodup();logWin(true)}
   else if("skip"in x){nodup();$("game").value="";toast("Okay, not logged again")}
-  else if(x.edit){editing=x.edit;who()}
-  else if("done"in x){const v=$("tn").value.trim(),id=editing;editing=null;const old=teams();await saveTeams(old.map(t=>t.id===id?{...t,name:v||t.name}:t));who()}
-  else if(x.tm){const typed=$("tn").value,on=!teams().find(t=>t.id===editing)?.members.includes(x.tm);await saveTeams(teams().map(t=>({...t,name:t.id===editing&&typed.trim()?typed.trim():t.name,members:t.id===editing&&on?[...t.members,x.tm]:t.members.filter(m=>m!==x.tm)})));who()}
-  else if(x.tdel){const old=teams();editing=null;if(await saveTeams(old.filter(t=>t.id!==x.tdel)))toast("Team deleted",()=>saveTeams(old));who()}
-  else if("newt"in x){const id="t"+Date.now().toString(36);editing=id;await saveTeams([...teams(),{id,name:"Team "+(teams().length+1),members:[]}]);who()}
-  else if(x.shuf){const n=+x.shuf,old=teams(),p=players().map(q=>q.id);for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
-    const nm=["Team Pink","Team Gold","Team Purple","Team Ruby"],stamp=Date.now().toString(36);editing=null;
-    if(await saveTeams(Array.from({length:n},(_,i)=>({id:"t"+stamp+i,name:nm[i],members:p.filter((_,k)=>k%n===i)}))))toast("Teams shuffled",()=>saveTeams(old));who()}
 };
 $("pts").oninput=()=>d.touched=true;
 $("form").onsubmit=e=>{e.preventDefault();logWin()};
@@ -433,7 +426,7 @@ async function logWin(sure){
   busy=true;$("save").disabled=true;$("save").textContent="Saving…";
   try{
     if(!sure)await store?.fresh?.(); // see what everyone else just logged
-    const t=solo?null:myTeam(),w=solo?[la]:t?.members||[];if(!w.length)return err("You're not on a team yet. Tap Edit on your team to add yourself.");
+    const t=solo?null:myTeam(),w=solo?[la]:t?.members||[];if(!w.length)return err("You're not on a team yet. Ask Chasity to add you.");
     const old=!sure&&twin(w,game,t);
     if(old){$("dup").innerHTML=`<h3>Already logged</h3><p>${E(solo?"You":t.name)} got ${old.pts} points for ${E(old.game)} ${ago(old.ts)}. Is this a different round?</p><div class="row" style="justify-content:flex-start;margin-top:10px"><button type="button" data-again>Yes, log this one too</button><button type="button" class="go" data-skip>No, it's the same win</button></div>`;$("dup").hidden=false;return}
     const id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -482,6 +475,12 @@ function dash(){
       :`<div class="ln"><div><b>${E(r.kind==="team"&&r.team?r.team+": ":"")}${E(list(r.who.map(name)))}</b><small>${r.kind==="mission"?"Secret mission: ":""}${E(entryName(r))} · ${E(new Date(+r.ts).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}))}</small></div><strong>${r.pts>0?"+":""}${r.pts}</strong><button class="txt" data-ed="${E(r.id)}">Edit</button><button class="txt" data-rmv="${E(r.id)}">Delete</button></div>`).join("")||"<p>Nothing logged yet.</p>"}`;
   }else if(dtab==="missions"){
     h=`<p class="hint">Tap a name to see their list. You can mark missions done, undo them or rewrite them.</p>${Object.keys(M).map(n=>{const s=slug(n),ms=missions()[n],k=ms.filter((_,i)=>entries[mid(s,i>>1,i%2)]).length;return`<details data-n="${E(n)}"${dseen.has(n)?" open":""}><summary><b>${E(n)}</b> ${k} of ${ms.length} done</summary>${ms.map((_,i)=>{const id=mid(s,i>>1,i%2),d0=entries[id],pt=LEVELS[i>>1][1];return dedit===id?`<div class="card"><label for="mt">Mission</label>${inp("mt",mtext(n,i>>1,i%2),'maxlength="160"')}<div class="row" style="margin-top:10px"><button class="go" data-mt="${id}">Save</button><button data-nope>Cancel</button></div></div>`:`<div class="ln"><div class="${d0?"dn":""}">${E(mtext(n,i>>1,i%2))}</div><strong>${pt}</strong><button class="txt" data-ed="${id}">Edit</button>${d0?`<button class="txt" data-rmv="${id}">Undo</button>`:`<button class="txt" data-md="${s},${i>>1},${i%2}">Mark done</button>`}</div>`}).join("")}</details>`}).join("")}`;
+  }else if(dtab==="teams"){
+    const ts=teams(),off=P.filter(p=>!ts.some(t=>t.members.includes(p.id))).map(p=>p.n);
+    h=`<div class="card"><h3>Shuffle everyone</h3><p class="hint">Makes new random teams with new names and replaces the ones below. Points already earned stay.</p><div class="row" style="margin-top:10px">${[2,3,4].map(n=>`<button class="go" data-shuf="${n}">${n} teams</button>`).join("")}</div></div>
+    ${ts.map(t=>dedit===t.id?`<div class="card"><label for="tn">Team name</label>${inp("tn",t.name,'maxlength="30"')}<button class="txt" data-silly>Give me a silly name</button><p class="hint" style="margin-bottom:8px">Tap to add or remove. Adding someone takes them off their other team.</p><div class="row" id="ew">${P.map(p=>`<button data-ew="${E(p.id)}" aria-pressed="${t.members.includes(p.id)}">${E(p.n)}</button>`).join("")}</div><div class="row" style="margin-top:12px"><button class="go" data-tsave="${E(t.id)}">Save</button><button data-nope>Cancel</button></div></div>`
+      :`<div class="ln"><div><b>${E(t.name)}</b><small>${t.members.length?E(list(t.members.map(name))):"Nobody yet"}</small></div><button class="txt" data-ed="${E(t.id)}">Edit</button><button class="txt" data-tdel="${E(t.id)}">Delete</button></div>`).join("")}
+    ${ts.length&&off.length?`<p class="hint" style="margin-top:10px">Not on a team: ${E(list(off))}</p>`:""}<button data-newt style="margin-top:14px">Add a team</button>`;
   }else if(dtab==="plan"){
     h=`<p class="hint">Changes show up on everyone's itinerary. An address turns into a directions link.</p>${days().map(([D,n,w,ev])=>`<h3 style="margin-top:20px">${n}</h3>${ev.map(e=>dedit===e[5]?`<div class="card"><div class="grid3"><label>Time<input id="pt" type="time" value="${E(e[0])}"></label><label>Title${inp("pn",e[1],'maxlength="80"')}</label><label>Address${inp("pa",e[4],`maxlength="160" placeholder="${E(e[3].map(k=>PLACE[k][0]).join(", ")||"Add an address")}"`)}</label></div><label>Details${inp("pd",e[2],'maxlength="200"')}</label><div class="row" style="margin-top:12px"><button class="go" data-ps="${e[5]}">Save</button><button data-nope>Cancel</button></div></div>`
       :`<div class="ln"><div><b>${clock(e[0])} ${E(e[1])}</b><small>${E(e[4]||e[3].map(k=>PLACE[k][0]).join(", ")||"No address yet")}</small></div><button class="txt" data-ed="${e[5]}">Edit</button></div>`).join("")}`).join("")}`;
@@ -490,7 +489,7 @@ function dash(){
     <div class="card"><h3>Reshuffle missions</h3><p class="hint">Everyone gets a new list and your rewritten missions are cleared. Points already earned stay.</p><div class="row">${sure("shuffle","Reshuffle everyone's missions","Yes, give everyone new missions")}</div></div>
     <div class="card"><h3>Start the scores over</h3><p class="hint">Deletes every win and mission logged so far, for everyone.</p><div class="row">${sure("reset","Clear all points","Yes, clear all points")}</div></div>`;
   }
-  $("dash").innerHTML=top+`<div class="row dtabs">${[["points","Points"],["missions","Missions"],["plan","Itinerary"],["set","Settings"]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${dtab===k}">${t}</button>`).join("")}</div>${h}`;
+  $("dash").innerHTML=top+`<div class="row dtabs">${[["points","Points"],["missions","Missions"],["teams","Teams"],["plan","Itinerary"],["set","Settings"]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${dtab===k}">${t}</button>`).join("")}</div>${h}`;
 }
 const redash=()=>{dedit=null;dsure=null;ddirty=false;dash()};
 $("odash").onclick=()=>{dopen=true;redash()};
@@ -515,6 +514,11 @@ $("dash").onclick=async e=>{
   else if(x.md){const[w,l,i]=x.md.split(",");run(()=>put("entries",mid(w,l,i),{kind:"mission",who:[w],pts:LEVELS[l][1],ts:Date.now()}))}
   else if(x.mt){const t=$("mt").value.trim();if(t)run(()=>put("setup","missionText",{map:{...(setup.missionText?.map||{}),[x.mt]:t}}))}
   else if(x.ps)run(()=>put("setup","plan",{map:{...(setup.plan?.map||{}),[x.ps]:{t:$("pt").value,title:$("pn").value.trim(),d:$("pd").value.trim(),addr:$("pa").value.trim()}}}))
+  else if(x.shuf){const n=+x.shuf,old=teams(),p=mix(players().map(q=>q.id)),nm=mix(TEAMS),s=Date.now().toString(36);run(async()=>{const ok=await saveTeams(Array.from({length:n},(_,i)=>({id:"t"+s+i,name:nm[i],members:p.filter((_,k)=>k%n===i)})));if(ok)toast("Teams shuffled",()=>saveTeams(old));return ok})}
+  else if("silly"in x){$("tn").value=newName();ddirty=true}
+  else if(x.tsave){const w=[...document.querySelectorAll("#ew [aria-pressed=true]")].map(q=>q.dataset.ew),v=$("tn").value.trim();run(()=>saveTeams(teams().map(t=>t.id===x.tsave?{...t,name:v||t.name,members:w}:{...t,members:t.members.filter(m=>!w.includes(m))})))}
+  else if(x.tdel){const old=teams();run(async()=>{const ok=await saveTeams(old.filter(t=>t.id!==x.tdel));if(ok)toast("Team deleted",()=>saveTeams(old));return ok})}
+  else if("newt"in x)run(()=>saveTeams([...teams(),{id:"t"+Date.now().toString(36),name:newName(),members:[]}]))
   else if("addp"in x){const n=$("addn").value.trim();if(!slug(n))return;if(players().some(p=>p.id===slug(n)))return toast(n+" is already playing");run(()=>put("setup","players",{list:[...(setup.players?.list||[]),n]}))}
   else if(x.rmp)run(()=>put("setup","players",{list:(setup.players?.list||[]).filter(n=>n!==x.rmp)}))
   else if(x.yes2==="shuffle")run(async()=>await put("setup","missions",{seed:Math.floor(Math.random()*1e9)+1})&&await put("setup","missionText",{map:{}}))
@@ -530,7 +534,7 @@ async function remove(id,msg){const v=entries[id];if(v&&await del("entries",id))
 let planned="";
 function draw(){
   const pj=JSON.stringify(setup.plan||"");if(pj!==planned){planned=pj;plan()}if(dopen&&pass&&!ddirty&&!dedit&&!dsure)dash();
-  board();hist();if(!editing&&!$("who").contains(document.activeElement)||!$("who").innerHTML)who();secret();
+  board();hist();if(!$("who").contains(document.activeElement)||!$("who").innerHTML)who();secret();
   $("games").innerHTML=[...new Set([...GAMES,...rows().map(r=>r.game).filter(Boolean)])].map(g=>`<option value="${E(g)}">`).join("");
 }
 function sheetStore(url){ // Google Sheet through Apps Script, shared by everyone with the link

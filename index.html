@@ -154,6 +154,12 @@ nav a:hover{color:var(--pink)}
 .tk p{flex:1 1 260px;font-size:18px}.tk.done p{color:#6c5a74;text-decoration:line-through}
 .lv button{border-color:#8d1f56;color:#6b1440}.lv button.go{background:#8d1f56;color:#fff}.lv button.txt{color:#6b1440}
 details{margin-top:36px;border-top:1px solid #4b3557;padding-top:10px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600;color:var(--soft)}
+#dash{position:fixed;inset:0;z-index:8;overflow:auto;background:var(--night);padding:20px max(16px,calc((100vw - 900px)/2)) 90px}
+.dtop{justify-content:space-between;margin-bottom:18px}.dtop h2{font-size:34px}.dtabs{margin-bottom:22px}.dtabs{gap:6px}.dtabs button{flex:1 1 auto;padding:8px 9px}
+.card{border:1px solid #7f5788;border-radius:14px;padding:16px;margin:12px 0;background:var(--plum)}.card label,.grid3 label{display:block;font-weight:600}
+.grid3{display:grid;gap:12px;margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.hint{color:var(--soft);font-size:16px}
+.ln{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border-top:1px solid #56305f;padding:8px 0}.ln>div{flex:1 1 170px}.ln small{display:block;color:var(--soft);font-size:15px}.dn{color:var(--soft);text-decoration:line-through}
+.tot{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px 18px;margin-top:8px}.tot span{display:flex;justify-content:space-between}#dash details{margin-top:0}
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--glow);color:#3a1700;font-weight:700;border-radius:12px;padding:6px 16px;z-index:9;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 32px);min-height:48px}
 #toast button{border:0;color:#6b1440;text-decoration:underline;padding:6px}
 </style>
@@ -161,16 +167,9 @@ details{margin-top:36px;border-top:1px solid #4b3557;padding-top:10px}summary{cu
 <h2>Super secret challenge</h2>
 <p class="rules">Complete each mission around others without being noticed. When you've done one, secretly tell Chasity/TeeTee/Mommy, then log it here once she says yes. If someone calls you out for doing a secret mission, it doesn't count and you'll have to try again.</p>
 <div id="mine"></div>
-<details><summary>Chasity's trip settings</summary>
-<div style="max-width:560px">
-<p class="lbl">Missions</p>
-<button id="resh">Reshuffle everyone's missions</button>
-<p class="lead">Best done before the trip starts. Everyone gets a new list, and points already earned stay.</p>
-<label class="lbl" for="addn">Add a player</label>
-<div class="row" style="flex-wrap:nowrap"><input type="text" id="addn" maxlength="24" autocomplete="off" placeholder="First name"><button id="addb" class="go">Add</button></div>
-<div class="row" id="extras" style="margin-top:12px"></div>
-</div></details>
+<button id="odash" style="margin-top:36px">Chasity's dashboard</button>
 </section>
+<div id="dash" role="dialog" aria-modal="true" aria-label="Chasity's dashboard" hidden></div>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -322,7 +321,7 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const mem={get(k){try{return localStorage.getItem("trip27-"+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem("trip27-"+k):localStorage.setItem("trip27-"+k,v)}catch{}}};
 let entries={},setup={},store=null,showAll=false,peek=false,ask=null,editing=null,busy=false,ready=false;
 let d={mode:"solo",who:[],team:null,touched:false};
-let me=mem.get("me");
+let me=mem.get("me"),pass="";try{pass=sessionStorage.getItem("trip27-pass")||""}catch{}
 
 const players=()=>[...Object.keys(M),"Chasity",...(setup.players?.list||[])].map(n=>({id:slug(n),n}));
 const name=id=>players().find(p=>p.id===id)?.n||id;
@@ -346,16 +345,19 @@ const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a.at(-
 /* ---------- itinerary ---------- */
 const clock=t=>{if(!t)return"Arrive";let[h,m]=t.split(":");return(h%12||12)+":"+m+(h<12?"a":"p")};
 const at=(day,t)=>Date.parse(day+"T"+(t||"00:00")+":00-06:00");
-const dir=k=>`<a class="dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(PLACE[k][1])}" aria-label="Directions to ${E(PLACE[k][0])}"><svg width="15" height="19" viewBox="0 0 15 19" aria-hidden="true"><path fill="currentColor" d="M7.500 0a7.500 7.500 0 0 0-7.500 7.500C0 13 7.500 19 7.500 19S15 13 15 7.500A7.500 7.500 0 0 0 7.500 0Zm0 10.500a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${E(PLACE[k][0])}</a>`;
+const dir=k=>go(...PLACE[k]);
+const links=e=>e[4]?[go(e[4],/,/.test(e[4])?e[4]:e[4]+", Baton Rouge, LA")]:e[3].map(dir);
+const days=()=>DAYS.map(([D,n,w,ev],i)=>[D,n,w,ev.map((e,j)=>{const k=i+"-"+j,o=setup.plan?.map?.[k];return o?[o.t??e[0],o.title||e[1],o.d??e[2],e[3],o.addr||"",k]:[...e,"",k]}).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)]);
+const go=(label,q)=>`<a class="dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}" aria-label="Directions to ${E(label)}"><svg width="15" height="19" viewBox="0 0 15 19" aria-hidden="true"><path fill="currentColor" d="M7.500 0a7.500 7.500 0 0 0-7.500 7.500C0 13 7.500 19 7.500 19S15 13 15 7.500A7.500 7.500 0 0 0 7.500 0Zm0 10.500a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${E(label)}</a>`;
 let day=null;
 function plan(){
-  const now=Date.now(),all=DAYS.flatMap(([D,n,,ev])=>ev.map(e=>({D,n,e,s:at(D,e[0])})));
+  const now=Date.now(),ds=days(),all=ds.flatMap(([D,n,,ev])=>ev.map(e=>({D,n,e,s:at(D,e[0])})));
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago"}).format(now);
   const cur=all.filter(x=>x.s<=now&&x.D===today).at(-1),nx=all.find(x=>x.s>now);
   if(day==null)day=Math.max(0,DAYS.findIndex(x=>x[0]===today)),day=now>at("2027-01-03")?2:day;
   $("tabs").innerHTML=DAYS.map((x,i)=>`<button data-day="${i}" aria-pressed="${i===day}">${x[1].slice(0,3)} ${x[1].split(", ")[1]}</button>`).join("");
-  $("days").innerHTML=DAYS.map(([D,n,w,ev],i)=>`<div class="day${i===day?" on":""}"><h3>${n}<span>${w}</span></h3>${ev.map(e=>{const s=at(D,e[0]);return`<div class="ev${cur&&cur.e===e?" now":s<now&&!(cur&&cur.e===e)?" past":""}"><time>${clock(e[0])}</time><div><b>${E(e[1])}</b>${e[2]?`<p>${E(e[2])}</p>`:""}${e[3].map(dir).join("")}</div></div>`}).join("")}</div>`).join("");
-  const c=(lab,x)=>`<small>${lab}</small><b>${E(x.e[1])}</b><span>${x.n.split(",")[0]}, ${x.e[0]?clock(x.e[0]).replace(/a$/," am").replace(/p$/," pm"):"on arrival"}</span><div>${x.e[3].map(dir).join(" &nbsp; ")}</div>`;
+  $("days").innerHTML=ds.map(([D,n,w,ev],i)=>`<div class="day${i===day?" on":""}"><h3>${n}<span>${w}</span></h3>${ev.map(e=>{const s=at(D,e[0]);return`<div class="ev${cur&&cur.e===e?" now":s<now&&!(cur&&cur.e===e)?" past":""}"><time>${clock(e[0])}</time><div><b>${E(e[1])}</b>${e[2]?`<p>${E(e[2])}</p>`:""}${links(e).join("")}</div></div>`}).join("")}</div>`).join("");
+  const c=(lab,x)=>`<small>${lab}</small><b>${E(x.e[1])}</b><span>${x.n.split(",")[0]}, ${x.e[0]?clock(x.e[0]).replace(/a$/," am").replace(/p$/," pm"):"on arrival"}</span><div>${links(x.e).join(" &nbsp; ")}</div>`;
   const first=cur&&!cur.e[0];
   $("next").innerHTML=first?c("First stop",cur):nx?c(nx===all[0]?"First stop":"Up next",nx):`<small>That's a wrap</small><b>Safe travels home</b><span>Check the final scores below</span>`;
 }
@@ -424,13 +426,13 @@ $("form").onsubmit=async e=>{
 };
 
 /* ---------- secret missions ---------- */
+const mtext=(n,l,i)=>setup.missionText?.map?.[mid(slug(n),l,i)]||missions()[n][l*2+i];
 const mid=(p,l,i)=>`m-${p}-${seed()}-${l}-${i}`;
 function secret(){
   const p=players().find(x=>x.id===me),box=$("mine");
-  $("extras").innerHTML=(setup.players?.list||[]).map(n=>`<button data-rm="${E(n)}" aria-label="Remove ${E(n)}">${E(n)} ×</button>`).join("");
   if(!p||!M[p.n]||HELPERS[p.n]){box.innerHTML=`<p class="lbl">Who are you? Only open your own.</p><div class="row">${Object.keys(M).filter(n=>!HELPERS[n]).map(n=>`<button data-me="${slug(n)}">${E(n)}</button>`).join("")}</div>`;return}
   const kids=Object.keys(HELPERS).filter(k=>HELPERS[k].includes(p.n)),count=n=>missions()[n].filter((_,k)=>entries[mid(slug(n),k>>1,k%2)]).length;
-  const cards=n=>`<div>${LEVELS.map(([t,pt],l)=>`<div class="lv"><h3>${t}<span>${pt} points</span></h3>${[0,1].map(i=>{const id=mid(slug(n),l,i),dn=entries[id];return`<div class="tk${dn?" done":""}"><p>${E(missions()[n][l*2+i])}</p>${dn?`<span class="row"><b>Done, +${+dn.pts}</b><button class="txt" data-un="${id}">Undo</button></span>`:ask===id?`<span class="row"><b>Did Chasity say yes?</b><button class="go" data-yes="${slug(n)},${l},${i}">Yes, log it</button><button data-no>Not yet</button></span>`:`<button data-ask="${id}">${n===p.n?"I did it":E(n)+" did it"}</button>`}</div>`}).join("")}</div>`).join("")}</div>`;
+  const cards=n=>`<div>${LEVELS.map(([t,pt],l)=>`<div class="lv"><h3>${t}<span>${pt} points</span></h3>${[0,1].map(i=>{const id=mid(slug(n),l,i),dn=entries[id];return`<div class="tk${dn?" done":""}"><p>${E(mtext(n,l,i))}</p>${dn?`<span class="row"><b>Done, +${+dn.pts}</b><button class="txt" data-un="${id}">Undo</button></span>`:ask===id?`<span class="row"><b>Did Chasity say yes?</b><button class="go" data-yes="${slug(n)},${l},${i}">Yes, log it</button><button data-no>Not yet</button></span>`:`<button data-ask="${id}">${n===p.n?"I did it":E(n)+" did it"}</button>`}</div>`}).join("")}</div>`).join("")}</div>`;
   box.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h3 style="font-size:27px">${E(p.n)}'s missions</h3><p style="color:var(--soft)">${count(p.n)} of ${missions()[p.n].length} done${kids.map(k=>`, ${E(k)} ${count(k)} of ${missions()[k].length}`).join("")}</p></div><div class="row"><button class="go" id="peek">${peek?"Hide, someone's coming":"Show my missions"}</button><button class="txt" id="swap">Not ${E(p.n)}?</button></div></div>`
     +(peek?cards(p.n)+kids.map(k=>`<h3 style="font-size:27px;margin:30px 0 4px">${E(k)}'s missions</h3><p style="color:var(--soft);margin-bottom:14px">${E(list(HELPERS[k]))} help ${E(k)} with these. Either one can log them, and the points go to ${E(k)}.</p>${cards(k)}`).join(""):"");
 }
@@ -445,9 +447,63 @@ $("mine").onclick=async e=>{
   secret();
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&peek){peek=false;ask=null;secret()}});
-$("resh").onclick=async()=>{const o=seed();if(await put("setup","missions",{seed:Math.floor(Math.random()*1e9)+1}))toast("Everyone has new missions",()=>put("setup","missions",{seed:o}))};
-$("addb").onclick=async()=>{const n=$("addn").value.trim();if(!n||!slug(n))return;if(players().some(p=>p.id===slug(n)))return toast(n+" is already playing");if(await put("setup","players",{list:[...(setup.players?.list||[]),n]})){$("addn").value="";toast(n+" is in")}};
-$("extras").onclick=async e=>{const n=e.target.dataset.rm,o=setup.players?.list||[];if(n&&await put("setup","players",{list:o.filter(x=>x!==n)}))toast(n+" removed",()=>put("setup","players",{list:o}))};
+/* ---------- Chasity's dashboard (the password is checked by the private script, not here) ---------- */
+let dopen=false,dtab="points",dedit=null,ddirty=false,dsure=null,dwho="",dseen=new Set();
+const inp=(id,v,x="")=>`<input id="${id}" value="${E(v)}" autocomplete="off" type="text" ${x}>`,opts=(l,v)=>l.map(([a,b])=>`<option value="${E(a)}"${a===v?" selected":""}>${E(b)}</option>`).join("");
+const sure=(k,t,y)=>dsure===k?`<button class="go" data-yes2="${k}">${y}</button><button data-nope>Cancel</button>`:`<button data-sure="${k}">${t}</button>`;
+function entryName(e){if(e.kind!=="mission")return e.game||"Game";const m=/^m-(.+)-(\d+)-(\d+)-(\d+)$/.exec(e.id),p=m&&Object.keys(M).find(n=>slug(n)===m[1]);return p&&+m[2]===seed()&&mtext(p,+m[3],+m[4])||"Mission from an earlier shuffle"}
+function dash(){
+  $("dash").hidden=!dopen;document.body.style.overflow=dopen?"hidden":"";if(!dopen)return;
+  const top=`<div class="row dtop"><h2>Chasity's dashboard</h2><span class="row">${pass?'<button data-lock>Lock</button>':""}<button data-close>Close</button></span></div>`;
+  if(!pass){$("dash").innerHTML=top+`<form id="dlogin" style="max-width:360px"><label class="lbl" for="dpw">Password</label><input id="dpw" type="password" autocomplete="current-password"><button class="go" style="margin-top:12px;width:100%">Open dashboard</button><p id="derr" role="alert" style="color:var(--glow);margin-top:10px"></p></form>`;$("dpw").focus();return}
+  const P=players(),names=P.map(p=>[p.id,p.n]);let h="";
+  if(dtab==="points"){
+    const l=rows().filter(r=>!dwho||r.who.includes(dwho));
+    h=`<div class="card"><h3>Give or take points</h3><div class="grid3"><label>Who<select id="aw">${opts([["","Choose"],...names,["*","Everyone"]],"")}</select></label><label>Points<input id="ap" type="number" step="1" min="-500" max="500" value="5"></label><label>What for${inp("ag","",'maxlength="60" placeholder="Bonus points"')}</label></div><button class="go" data-adj>Save points</button><p class="hint">Use a minus sign to take points away.</p></div>
+    <h3>Totals</h3><div class="tot">${totals().map(t=>`<span>${E(t.n)} <b>${t.sum}</b></span>`).join("")}</div>
+    <div class="row" style="justify-content:space-between;margin-top:24px"><h3>Everything logged (${l.length})</h3><select id="df" aria-label="Show one person" style="width:auto">${opts([["","Everyone"],...names],dwho)}</select></div>
+    ${l.map(r=>dedit===r.id?`<div class="card"><div class="row" id="ew">${P.map(p=>`<button data-ew="${E(p.id)}" aria-pressed="${r.who.includes(p.id)}">${E(p.n)}</button>`).join("")}</div><div class="grid3"><label>Points<input id="ep" type="number" step="1" min="-500" max="500" value="${r.pts}"></label>${r.kind==="mission"?"":`<label>What for${inp("eg",r.game,'maxlength="60"')}</label>`}</div><div class="row"><button class="go" data-save="${E(r.id)}">Save</button><button data-nope>Cancel</button></div></div>`
+      :`<div class="ln"><div><b>${E(r.kind==="team"&&r.team?r.team+": ":"")}${E(list(r.who.map(name)))}</b><small>${r.kind==="mission"?"Secret mission: ":""}${E(entryName(r))} · ${E(new Date(+r.ts).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}))}</small></div><strong>${r.pts>0?"+":""}${r.pts}</strong><button class="txt" data-ed="${E(r.id)}">Edit</button><button class="txt" data-rmv="${E(r.id)}">Delete</button></div>`).join("")||"<p>Nothing logged yet.</p>"}`;
+  }else if(dtab==="missions"){
+    h=`<p class="hint">Tap a name to see their list. You can mark missions done, undo them or rewrite them.</p>${Object.keys(M).map(n=>{const s=slug(n),ms=missions()[n],k=ms.filter((_,i)=>entries[mid(s,i>>1,i%2)]).length;return`<details data-n="${E(n)}"${dseen.has(n)?" open":""}><summary><b>${E(n)}</b> ${k} of ${ms.length} done</summary>${ms.map((_,i)=>{const id=mid(s,i>>1,i%2),d0=entries[id],pt=LEVELS[i>>1][1];return dedit===id?`<div class="card"><label for="mt">Mission</label>${inp("mt",mtext(n,i>>1,i%2),'maxlength="160"')}<div class="row" style="margin-top:10px"><button class="go" data-mt="${id}">Save</button><button data-nope>Cancel</button></div></div>`:`<div class="ln"><div class="${d0?"dn":""}">${E(mtext(n,i>>1,i%2))}</div><strong>${pt}</strong><button class="txt" data-ed="${id}">Edit</button>${d0?`<button class="txt" data-rmv="${id}">Undo</button>`:`<button class="txt" data-md="${s},${i>>1},${i%2}">Mark done</button>`}</div>`}).join("")}</details>`}).join("")}`;
+  }else if(dtab==="plan"){
+    h=`<p class="hint">Changes show up on everyone's itinerary. An address turns into a directions link.</p>${days().map(([D,n,w,ev])=>`<h3 style="margin-top:20px">${n}</h3>${ev.map(e=>dedit===e[5]?`<div class="card"><div class="grid3"><label>Time<input id="pt" type="time" value="${E(e[0])}"></label><label>Title${inp("pn",e[1],'maxlength="80"')}</label><label>Address${inp("pa",e[4],`maxlength="160" placeholder="${E(e[3].map(k=>PLACE[k][0]).join(", ")||"Add an address")}"`)}</label></div><label>Details${inp("pd",e[2],'maxlength="200"')}</label><div class="row" style="margin-top:12px"><button class="go" data-ps="${e[5]}">Save</button><button data-nope>Cancel</button></div></div>`
+      :`<div class="ln"><div><b>${clock(e[0])} ${E(e[1])}</b><small>${E(e[4]||e[3].map(k=>PLACE[k][0]).join(", ")||"No address yet")}</small></div><button class="txt" data-ed="${e[5]}">Edit</button></div>`).join("")}`).join("")}`;
+  }else{
+    h=`<div class="card"><h3>Players</h3><div class="row" style="flex-wrap:nowrap;margin:10px 0">${inp("addn","",'maxlength="24" placeholder="First name" aria-label="New player"')}<button class="go" data-addp>Add</button></div><div class="row">${(setup.players?.list||[]).map(n=>`<button data-rmp="${E(n)}" aria-label="Remove ${E(n)}">${E(n)} ×</button>`).join("")||'<span class="hint">Players you add show up here. They can win games but have no missions.</span>'}</div></div>
+    <div class="card"><h3>Reshuffle missions</h3><p class="hint">Everyone gets a new list and your rewritten missions are cleared. Points already earned stay.</p><div class="row">${sure("shuffle","Reshuffle everyone's missions","Yes, give everyone new missions")}</div></div>
+    <div class="card"><h3>Start the scores over</h3><p class="hint">Deletes every win and mission logged so far, for everyone.</p><div class="row">${sure("reset","Clear all points","Yes, clear all points")}</div></div>`;
+  }
+  $("dash").innerHTML=top+`<div class="row dtabs">${[["points","Points"],["missions","Missions"],["plan","Itinerary"],["set","Settings"]].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${dtab===k}">${t}</button>`).join("")}</div>${h}`;
+}
+const redash=()=>{dedit=null;dsure=null;ddirty=false;dash()};
+$("odash").onclick=()=>{dopen=true;redash()};
+$("dash").oninput=e=>{if(e.target.id!=="df")ddirty=true};
+$("dash").onchange=e=>{if(e.target.id==="df"){dwho=e.target.value;redash()}};
+$("dash").addEventListener("toggle",e=>{const n=e.target.dataset?.n;if(n)e.target.open?dseen.add(n):dseen.delete(n)},true);
+$("dash").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button"),v=$("dpw").value;if(!v)return;b.disabled=true;b.textContent="Checking…";
+  try{await store.login(v);pass=v;try{sessionStorage.setItem("trip27-pass",v)}catch{}redash()}catch(x){b.disabled=false;b.textContent="Open dashboard";$("derr").textContent=x.said||"Couldn't check that. Try again in a second."}};
+$("dash").onclick=async e=>{
+  const b=e.target.closest("button");if(!b||b.closest("form"))return;const x=b.dataset,num=id=>{const n=Number($(id).value);if(Number.isInteger(n)&&n&&Math.abs(n)<=500)return n;toast("Points should be a whole number up to 500.");return null};
+  const run=async f=>{b.disabled=true;if(await f()){redash()}else b.disabled=false};
+  if("close"in x){dopen=false;redash()}
+  else if("lock"in x){pass="";try{sessionStorage.removeItem("trip27-pass")}catch{}redash()}
+  else if(x.tab){dtab=x.tab;redash();$("dash").scrollTop=0}
+  else if("nope"in x)redash();
+  else if(x.ed){dedit=x.ed;dash()}
+  else if(x.sure){dsure=x.sure;dash()}
+  else if(x.ew){ddirty=true;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")}
+  else if("adj"in x){const w=$("aw").value,n=num("ap"),g=$("ag").value.trim()||"Bonus points";if(!w)return toast("Choose who the points are for.");if(n!==null)run(async()=>{const ok=await put("entries","w"+Date.now().toString(36)+"adj",{kind:"solo",who:w==="*"?players().map(p=>p.id):[w],game:g,pts:n,ts:Date.now()});if(ok)toast("Points saved");return ok})}
+  else if(x.save){const o=entries[x.save],n=num("ep"),w=[...document.querySelectorAll("#ew [aria-pressed=true]")].map(q=>q.dataset.ew);if(!w.length)return toast("Pick at least one person.");if(n!==null)run(()=>put("entries",x.save,{...o,who:w,pts:n,game:$("eg")?$("eg").value.trim():o.game||""}))}
+  else if(x.rmv)run(async()=>{const v=entries[x.rmv],ok=await del("entries",x.rmv);if(ok)toast("Removed",()=>put("entries",x.rmv,v));return ok})
+  else if(x.md){const[w,l,i]=x.md.split(",");run(()=>put("entries",mid(w,l,i),{kind:"mission",who:[w],pts:LEVELS[l][1],ts:Date.now()}))}
+  else if(x.mt){const t=$("mt").value.trim();if(t)run(()=>put("setup","missionText",{map:{...(setup.missionText?.map||{}),[x.mt]:t}}))}
+  else if(x.ps)run(()=>put("setup","plan",{map:{...(setup.plan?.map||{}),[x.ps]:{t:$("pt").value,title:$("pn").value.trim(),d:$("pd").value.trim(),addr:$("pa").value.trim()}}}))
+  else if("addp"in x){const n=$("addn").value.trim();if(!slug(n))return;if(players().some(p=>p.id===slug(n)))return toast(n+" is already playing");run(()=>put("setup","players",{list:[...(setup.players?.list||[]),n]}))}
+  else if(x.rmp)run(()=>put("setup","players",{list:(setup.players?.list||[]).filter(n=>n!==x.rmp)}))
+  else if(x.yes2==="shuffle")run(async()=>await put("setup","missions",{seed:Math.floor(Math.random()*1e9)+1})&&await put("setup","missionText",{map:{}}))
+  else if(x.yes2==="reset")run(async()=>{try{await store.reset();entries={};draw();toast("Scores are back to zero");return true}catch(q){toast(q.said||"That didn't save. Try again.");return false}});
+};
 
 /* ---------- saving ---------- */
 let tt;function toast(m,undo){clearTimeout(tt);const t=$("toast");t.textContent=m;if(undo){const b=document.createElement("button");b.textContent="Undo";b.onclick=()=>{t.hidden=true;undo()};t.append(b)}t.hidden=false;tt=setTimeout(()=>t.hidden=true,6000)}
@@ -455,7 +511,9 @@ function note(m){$("status").textContent=m||"";$("status").hidden=!m}
 async function put(c,id,v){if(!store||!ready){toast("Still connecting. Try again in a second.");return false}try{await store.put(c,id,v);(c==="entries"?entries:setup)[id]=v;draw();return true}catch(e){toast(e.said||"That didn't save. Check your signal and try again.");return false}}
 async function del(c,id){try{await store.del(c,id);delete(c==="entries"?entries:setup)[id];draw();return true}catch(e){toast(e.said||"That didn't save. Check your signal and try again.");return false}}
 async function remove(id,msg){const v=entries[id];if(v&&await del("entries",id))toast(msg,()=>put("entries",id,v))}
+let planned="";
 function draw(){
+  const pj=JSON.stringify(setup.plan||"");if(pj!==planned){planned=pj;plan()}if(dopen&&pass&&!ddirty&&!dedit&&!dsure)dash();
   board();hist();if(!editing&&!$("who").contains(document.activeElement)||!$("who").innerHTML)who();secret();
   $("games").innerHTML=[...new Set([...GAMES,...rows().map(r=>r.game).filter(Boolean)])].map(g=>`<option value="${E(g)}">`).join("");
 }
@@ -465,14 +523,15 @@ function sheetStore(url){ // Google Sheet through Apps Script, shared by everyon
   const pull=async()=>{if(busyPull)return;busyPull=true;const w=wrote;try{const v=await call();fails=0;note("");if(!writes&&w===wrote){for(const e of Object.values(v.entries))e.who=e.who.map(slug);entries=v.entries;setup=v.setup;ready=true;draw()}}catch(e){if(++fails>1)note("Can't reach the scoreboard right now. Scores may be out of date.")}finally{busyPull=false}};
   pull();setInterval(()=>document.hidden||pull(),20000);document.addEventListener("visibilitychange",()=>document.hidden||pull());
   // plain-text posts, one at a time, so the browser lets them through to Google
-  let line=Promise.resolve();const send=(table,id,value)=>{const go=async()=>{writes++;try{await call({method:"POST",body:JSON.stringify({table,id,value})})}finally{writes--;wrote++}};const p=line.then(go,go);line=p.catch(()=>{});return p};
-  return{put:(c,i,v)=>send(c,i,c==="entries"?{...v,who:v.who.map(name)}:v),del:(c,i)=>send(c,i,null)};
+  let line=Promise.resolve();const send=(table,id,value)=>{const go=async()=>{writes++;try{await call({method:"POST",body:JSON.stringify({table,id,value,...(pass?{pw:pass}:{})})})}finally{writes--;wrote++}};const p=line.then(go,go);line=p.catch(()=>{});return p};
+  return{put:(c,i,v)=>send(c,i,c==="entries"?{...v,who:v.who.map(name)}:v),del:(c,i)=>send(c,i,null),reset:()=>send("reset","all",null),login:pw=>call({method:"POST",body:JSON.stringify({table:"login",id:"x",pw})})};
 }
+const solo=()=>({login:async()=>{},reset:async()=>{for(const i of Object.keys(entries))await store.del("entries",i)}}); // private copies have nobody to keep out
 function phoneStore(){ // no shared database yet
   let v={};try{v=JSON.parse(mem.get("data")||"{}")}catch{}
   entries=v.entries||{};setup=v.setup||{};ready=true;note("Test mode: points save on this device only until the shared scoreboard is connected.");
   const w=(c,i,x)=>{const n={entries:{...entries},setup:{...setup}};x?n[c][i]=x:delete n[c][i];mem.set("data",JSON.stringify(n))};
-  return{put:async(c,i,x)=>w(c,i,x),del:async(c,i)=>w(c,i)};
+  return{put:async(c,i,x)=>w(c,i,x),del:async(c,i)=>{delete (c==="entries"?entries:setup)[i];w(c,i)},...solo()};
 }
 async function claudeStore(){
   const slow=setTimeout(()=>note("Still connecting to the scoreboard…"),10000);
@@ -480,7 +539,7 @@ async function claudeStore(){
   if(!db){clearTimeout(slow);ready=false;note("Sign in to Claude to see and save scores here. The itinerary works either way.");$("lead").textContent="Scores aren't available in this view.";$("hist").innerHTML="";return null}
   const got={};const sub=(c,f)=>db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(x=>o[x.id]=x.data());f(o);if(!s.metadata.fromCache)got[c]=1;if(got.entries&&got.setup){ready=true;clearTimeout(slow);note("")}draw()},()=>note("Lost the scoreboard. Reload the page to reconnect."));
   sub("entries",o=>entries=o);sub("setup",o=>setup=o);
-  return{put:(c,i,v)=>db.doc(c+"/"+i).set(v),del:(c,i)=>db.doc(c+"/"+i).delete()};
+  return{put:(c,i,v)=>db.doc(c+"/"+i).set(v),del:(c,i)=>db.doc(c+"/"+i).delete(),...solo()};
 }
 async function boot(){
   plan();draw();setInterval(plan,60000);

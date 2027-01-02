@@ -86,6 +86,7 @@ nav a:hover{color:var(--pink)}
 .ev b{font-size:21px;line-height:1.2;display:block}.ev p{color:var(--soft)}.ev .dir{margin-right:16px}
 .ev.now time{background:var(--glow)}.ev.now b::after{content:"Now";font-size:14px;background:var(--glow);color:#3a1700;border-radius:6px;padding:1px 7px;margin-left:8px;vertical-align:3px}
 .ev.past{opacity:.62}
+.ev details{margin:4px 0 0;border:0;padding:0}.ev summary{color:var(--pink);padding:8px 0;min-height:40px}.ev details p{margin-bottom:10px}.ev details a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:1px solid var(--rose);border-radius:10px;text-decoration:none;font-weight:600}
 @media(min-width:900px){.tabs{display:none!important}#days{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}}
 @media(max-width:899px){.day:not(.on){display:none}}
 </style>
@@ -350,18 +351,21 @@ const dir=k=>go(...PLACE[k]);
 const links=e=>e[4]?[go(e[4],/,/.test(e[4])?e[4]:e[4]+", Baton Rouge, LA")]:e[3].map(dir);
 const days=()=>DAYS.map(([D,n,w,ev],i)=>[D,n,w,ev.map((e,j)=>{const k=i+"-"+j,o=setup.plan?.map?.[k];return o?[o.t??e[0],o.title||e[1],o.d??e[2],e[3],o.addr||"",k]:[...e,"",k]}).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)]);
 const go=(label,q)=>`<a class="dir" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}" aria-label="Directions to ${E(label)}"><svg width="15" height="19" viewBox="0 0 15 19" aria-hidden="true"><path fill="currentColor" d="M7.500 0a7.500 7.500 0 0 0-7.500 7.500C0 13 7.500 19 7.500 19S15 13 15 7.500A7.500 7.500 0 0 0 7.500 0Zm0 10.500a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${E(label)}</a>`;
-let day=null;
+let day=null,artOpen=false;
+const ART=["ZTrob6xbm","ZTrobMuAf","ZTrobfVoc","ZTrobrjrX","ZTroby3cb","ZTrobgqvw","ZTrogR6GU"];
+const art=()=>`<details id="art"${artOpen?" open":""}><summary>Need painting ideas?</summary><p>From Chasity: I'm going to get painting set up. You are free to paint what you wish, but here's some inspiration if you're stuck. We're painting on little canvases, so no pressure, but we have bigger paper if the canvas can't contain your creativity.</p><div class="row" aria-label="Painting ideas on TikTok">${ART.map((k,i)=>`<a target="_blank" rel="noopener" href="https://www.tiktok.com/t/${k}/" aria-label="Painting idea ${i+1} on TikTok">${i+1}</a>`).join("")}<span style="color:var(--soft)">on TikTok</span></div></details>`;
 function plan(){
   const now=Date.now(),ds=days(),all=ds.flatMap(([D,n,,ev])=>ev.map(e=>({D,n,e,s:at(D,e[0])})));
   const today=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago"}).format(now);
   const cur=all.filter(x=>x.s<=now&&x.D===today).at(-1),nx=all.find(x=>x.s>now);
   if(day==null)day=Math.max(0,DAYS.findIndex(x=>x[0]===today)),day=now>at("2027-01-03")?2:day;
   $("tabs").innerHTML=DAYS.map((x,i)=>`<button data-day="${i}" aria-pressed="${i===day}">${x[1].slice(0,3)} ${x[1].split(", ")[1]}</button>`).join("");
-  $("days").innerHTML=ds.map(([D,n,w,ev],i)=>`<div class="day${i===day?" on":""}"><h3>${n}<span>${w}</span></h3>${ev.map(e=>{const s=at(D,e[0]);return`<div class="ev${cur&&cur.e===e?" now":s<now&&!(cur&&cur.e===e)?" past":""}"><time>${clock(e[0])}</time><div><b>${E(e[1])}</b>${e[2]?`<p>${E(e[2])}</p>`:""}${links(e).join("")}</div></div>`}).join("")}</div>`).join("");
+  $("days").innerHTML=ds.map(([D,n,w,ev],i)=>`<div class="day${i===day?" on":""}"><h3>${n}<span>${w}</span></h3>${ev.map(e=>{const s=at(D,e[0]);return`<div class="ev${cur&&cur.e===e?" now":s<now&&!(cur&&cur.e===e)?" past":""}"><time>${clock(e[0])}</time><div><b>${E(e[1])}</b>${e[2]?`<p>${E(e[2])}</p>`:""}${links(e).join("")}${e[5]==="2-0"?art():""}</div></div>`}).join("")}</div>`).join("");
   const c=(lab,x)=>`<small>${lab}</small><b>${E(x.e[1])}</b><span>${x.n.split(",")[0]}, ${x.e[0]?clock(x.e[0]).replace(/a$/," am").replace(/p$/," pm"):"on arrival"}</span><div>${links(x.e).join(" &nbsp; ")}</div>`;
   const first=cur&&!cur.e[0];
   $("next").innerHTML=first?c("First stop",cur):nx?c(nx===all[0]?"First stop":"Up next",nx):`<small>That's a wrap</small><b>Safe travels home</b><span>Check the final scores below</span>`;
 }
+$("days").addEventListener("toggle",e=>{if(e.target.id==="art")artOpen=e.target.open},true);
 $("tabs").onclick=e=>{const b=e.target.closest("[data-day]");if(b){day=+b.dataset.day;plan()}};
 
 /* ---------- scores ---------- */
